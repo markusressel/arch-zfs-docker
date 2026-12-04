@@ -111,6 +111,35 @@ func TestCheckAllAndTriggerBuildsOnlyMissingVariants(t *testing.T) {
 	}
 }
 
+// A build for one variant publishes a new zfs-utils; the module of the other variant must follow,
+// although its kernel did not change, or pacman refuses the upgrade of zfs-utils.
+func TestCheckAllAndTriggerRebuildsModuleForNewZfsUtils(t *testing.T) {
+	client := &k8s.MockClient{}
+	s := newTestScheduler(t, client, map[string]string{"linux": "7.3.6.arch1-2", "linux-lts": "6.18.66-1"},
+		"zfs-utils-2.4.4-1-x86_64.pkg.tar.zst",
+		"zfs-utils-2.4.5-1-x86_64.pkg.tar.zst",
+		"zfs-linux-2.4.5_7.3.6.arch1.2-1-x86_64.pkg.tar.zst",
+		"zfs-linux-lts-2.4.4_6.18.66.1-1-x86_64.pkg.tar.zst",
+	)
+
+	s.CheckAllAndTrigger()
+
+	jobs := buildsOf(t, client)
+	if len(jobs) != 1 || jobs[0].Variant != "lts" || jobs[0].ZfsVersion != "2.4.5" {
+		t.Fatalf("expected one lts build for OpenZFS 2.4.5, got %+v", jobs)
+	}
+	st := s.GetStatus()
+	if !st["linux"].UpToDate || st["linux"].ZfsVersion != "" {
+		t.Errorf("linux should be up to date: %+v", st["linux"])
+	}
+	if st["linux-lts"].UpToDate || st["linux-lts"].ZfsVersion != "2.4.5" {
+		t.Errorf("lts should need a build for 2.4.5: %+v", st["linux-lts"])
+	}
+	if st["linux"].ModuleZfs != "2.4.5" || st["linux-lts"].ModuleZfs != "2.4.4" || st["linux-lts"].UtilsZfs != "2.4.5" {
+		t.Errorf("module and zfs-utils versions: linux %+v, lts %+v", st["linux"], st["linux-lts"])
+	}
+}
+
 func TestCheckAllAndTriggerSkipsVariantsWithActiveBuild(t *testing.T) {
 	client := &k8s.MockClient{}
 	if _, err := client.TriggerBuild(k8s.BuildRequest{Variant: "lts"}); err != nil {

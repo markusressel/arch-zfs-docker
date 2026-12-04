@@ -127,6 +127,8 @@ export function demoResponses(now = Date.now()): Record<string, unknown> {
       localKernel: latest.replace('-', '.'),
       upToDate: true,
       checkedAt: new Date(lastCheck).toISOString(),
+      moduleZfs: ZFS,
+      utilsZfs: ZFS,
     }
   }
 

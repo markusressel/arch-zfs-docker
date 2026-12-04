@@ -9,7 +9,7 @@ One series per kernel package, label `kernel_pkg` (`linux`, `linux-lts`). They a
 
 | Metric | Labels | Value |
 |---|---|---|
-| `arch_repo_kernel_up_to_date` | `kernel_pkg` | `1` when the repository has packages for the newest kernel of Arch Linux. |
+| `arch_repo_kernel_up_to_date` | `kernel_pkg` | `1` when the repository has packages for the newest kernel of Arch Linux, built for the OpenZFS release of the newest `zfs-utils`. |
 | `arch_repo_kernel_info` | `kernel_pkg`, `upstream`, `local` | Always `1`; the labels hold the newest kernel of Arch Linux and the newest one with packages here. |
 | `arch_repo_kernel_compat` | `kernel_pkg`, `state`, `zfs_version` | `1` for the current state, `0` for the other three (`ok`, `predicted_unsupported`, `incompatible`, `unknown`). A kernel that is up to date is `ok`. |
 | `arch_repo_upstream_checked_timestamp_seconds` | `kernel_pkg` | Time of the last check against Arch Linux. |

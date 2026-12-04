@@ -90,4 +90,8 @@ not in estimates, statistics, metrics or the scheduler.
 ### Upstream checks
 
 The scheduler asks `https://archlinux.org/packages/core/x86_64/<pkg>/json/` and starts no container and no pacman for
-that. It starts a build only when the newest kernel has no package in the repository.
+that. It starts a build when the newest kernel has no package in the repository, or when its package is built for
+an older OpenZFS release than the newest `zfs-utils`. The second happens when a build for the other kernel variant
+packages a new OpenZFS release: its `zfs-utils` replaces the old one, while the module of this variant still requires
+the old `zfs-utils` version, so pacman refuses the upgrade. The scheduler then builds the module for the new release
+(`zfsVersion` of the build request) and reports the variant as not up to date until that package exists.

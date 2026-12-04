@@ -51,8 +51,9 @@ async function onCheckNow() {
     </div>
     <p class="muted small info">
       Compares the official Arch Linux kernel packages (<code>linux</code>,
-      <code>linux-lts</code>) from <code>archlinux.org</code> with the newest ZFS package built here. Polled
-      {{ describeInterval(settings?.autoCheckInterval) }}; a build job is dispatched automatically when a new kernel is released.
+      <code>linux-lts</code>) from <code>archlinux.org</code> with the newest ZFS package built here. ZFS is the OpenZFS release of that package, ZFS Tools the one of
+      <code>zfs-utils</code>, which it requires exactly. Polled {{ describeInterval(settings?.autoCheckInterval) }}; a build job is dispatched
+      automatically when a new kernel is released, or when <code>zfs-utils</code> moved to a newer OpenZFS release than the package.
     </p>
   </AppCard>
 </template>

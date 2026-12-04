@@ -147,7 +147,7 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	sort.Strings(pkgs)
 	for _, pkg := range pkgs {
 		st := statuses[pkg]
-		m.gauge("arch_repo_kernel_up_to_date", "1 when the repository has packages for the newest upstream kernel.", boolValue(st.UpToDate), "kernel_pkg", pkg)
+		m.gauge("arch_repo_kernel_up_to_date", "1 when the repository has packages for the newest upstream kernel, built for the OpenZFS release of the newest zfs-utils.", boolValue(st.UpToDate), "kernel_pkg", pkg)
 	}
 	for _, pkg := range pkgs {
 		st := statuses[pkg]
