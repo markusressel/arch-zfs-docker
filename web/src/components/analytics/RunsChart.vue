@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useLogViewer } from '../../composables/useLogViewer'
 import { useNow } from '../../composables/useNow'
 import type { JobSummary } from '../../types/api'
-import { durationDelta } from '../../utils/analytics'
+import { durationDelta, type RunStatus } from '../../utils/analytics'
 import { dateLabels, shortDate } from '../../utils/chart'
 import { formatAgo, formatDuration } from '../../utils/format'
 import { buildTarget } from '../../utils/jobs'
 import AppCard from '../ui/AppCard.vue'
 import BarChart, { type Bar } from '../ui/BarChart.vue'
+import ChartLegend, { type LegendItem } from './ChartLegend.vue'
 
 const MAX_RUNS = 40
 /** Bars between two date labels at least, so they do not collide. */
@@ -18,7 +19,12 @@ const props = defineProps<{
   /** Finished builds matching the filters, oldest first. */
   runs: JobSummary[]
   medianSec: number
+  /** The status filter; the legend sets it. */
+  status?: RunStatus
 }>()
+const emit = defineEmits<{ status: [status: RunStatus | undefined] }>()
+
+const showMedian = ref(true)
 
 const now = useNow()
 const logViewer = useLogViewer()
@@ -48,7 +54,7 @@ const bars = computed<Bar[]>(() =>
     tone: b.status === 'Failed' ? 'danger' : 'primary',
   })),
 )
-const reference = computed(() => (props.medianSec ? { value: props.medianSec, label: `median ${formatDuration(props.medianSec)}` } : undefined))
+const reference = computed(() => (props.medianSec && showMedian.value ? { value: props.medianSec, label: `median ${formatDuration(props.medianSec)}` } : undefined))
 
 const stats = computed(() => {
   const ok = shown.value.filter((b) => b.status === 'Succeeded')
@@ -64,6 +70,18 @@ const stats = computed(() => {
     { label: 'Since', value: first ? shortDate(new Date(first)) : '-' },
   ]
 })
+
+const legend = computed<LegendItem[]>(() => [
+  { key: 'Succeeded', label: 'Succeeded', swatch: 'ok', isolated: props.status === 'Succeeded', hint: 'Show only the succeeded builds; click again for all' },
+  { key: 'Failed', label: 'Failed', swatch: 'fail', isolated: props.status === 'Failed', hint: 'Show only the failed builds; click again for all' },
+  ...(props.medianSec
+    ? [{ key: 'median', label: 'Median of successful builds', swatch: 'median' as const, hidden: !showMedian.value, hint: 'Show or hide the median line' }]
+    : []),
+])
+function onLegend(key: string) {
+  if (key === 'median') showMedian.value = !showMedian.value
+  else emit('status', props.status === key ? undefined : (key as RunStatus))
+}
 </script>
 
 <template>
@@ -78,11 +96,7 @@ const stats = computed(() => {
         </div>
       </dl>
       <BarChart :bars="bars" kind="duration" y-title="Duration" x-title="Builds by end time, oldest to newest" clickable :reference="reference" @select="logViewer.open" />
-      <div class="legend">
-        <span><i class="ok" />Succeeded</span>
-        <span><i class="fail" />Failed</span>
-        <span v-if="reference"><i class="median" />Median of successful builds</span>
-      </div>
+      <ChartLegend :items="legend" @toggle="onLegend" />
     </template>
   </AppCard>
 </template>
@@ -111,35 +125,8 @@ const stats = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.legend {
-  display: flex;
-  gap: 16px;
-  margin-top: 12px;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
 
-i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  border-radius: 2px;
-  vertical-align: -1px;
-}
 
-.ok {
-  background: var(--accent-blue);
-}
 
-.fail {
-  background: var(--status-error);
-}
 
-.median {
-  height: 0;
-  border-top: 1px dashed var(--text-muted);
-  border-radius: 0;
-  vertical-align: middle;
-}
 </style>

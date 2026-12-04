@@ -65,8 +65,14 @@ const toggleVariant = (variant: string) =>
     <RunFilters v-model="filter" />
 
     <KpiCards :analytics="analytics" :status="filter.status" @status="(status) => (filter = { ...filter, status })" />
-    <RunsChart :runs="runs" :median-sec="analytics.medianBuildSec" />
-    <DurationHistogram :runs="byStatus" :selected="filter.bucket" @select="(bucket) => (filter = { ...filter, bucket })" />
+    <RunsChart :runs="runs" :median-sec="analytics.medianBuildSec" :status="filter.status" @status="(status) => (filter = { ...filter, status })" />
+    <DurationHistogram
+      :runs="byStatus"
+      :selected="filter.bucket"
+      :status="filter.status"
+      @select="(bucket) => (filter = { ...filter, bucket })"
+      @status="(status) => (filter = { ...filter, status })"
+    />
     <RunsTable :runs="runs" :median-by-variant="medianByVariant" :packages="packages" />
 
     <p class="muted small">Based on every build the server has seen: deleting a finished job keeps it in these statistics, as the build history keeps its record and log.</p>
