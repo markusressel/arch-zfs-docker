@@ -15,10 +15,27 @@ export const matchesVariant = (j: JobSummary, variant: string) => sameVariant(j.
 export const KNOWN_VARIANTS = ['', 'lts']
 export const variantLabel = (variant?: string) => (variant ? `linux-${variant}` : 'linux')
 
-/** What a build was asked to build, e.g. "linux-lts 6.18.5-1, zfs 2.4.4". */
+/** The kernel version a build built or tried to build: the one from its log, else the requested one. */
+export const jobKernel = (j: JobSummary) => j.resolvedKernel || j.kernelVersion || ''
+/** The OpenZFS version a build built or tried to build, "" when unknown. */
+export const jobZfs = (j: JobSummary) => j.resolvedZfs || j.zfsVersion || ''
+
+/**
+ * What a build built or tried to build, e.g. "linux-lts 6.18.5-1, zfs 2.4.4": the versions from its log, which
+ * says what "latest" meant at the time. Before the log names them, what was requested.
+ */
 export function buildTarget(j: JobSummary): string {
-  const kernel = `${variantLabel(j.variant)} ${j.kernelVersion || 'latest'}`
-  const target = j.zfsVersion ? `${kernel}, zfs ${j.zfsVersion}` : kernel
+  return describe(j, jobKernel(j), jobZfs(j))
+}
+
+/** What a build was asked to build, e.g. "linux-lts latest". */
+export function buildRequest(j: JobSummary): string {
+  return describe(j, j.kernelVersion ?? '', j.zfsVersion ?? '')
+}
+
+function describe(j: JobSummary, kernelVersion: string, zfsVersion: string): string {
+  const kernel = `${variantLabel(j.variant)} ${kernelVersion || 'latest'}`
+  const target = zfsVersion ? `${kernel}, zfs ${zfsVersion}` : kernel
   return j.unsupportedKernel ? `${target}, unsupported kernel allowed` : target
 }
 

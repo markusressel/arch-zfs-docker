@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import { useLogViewer } from '../../composables/useLogViewer'
 import { useNow } from '../../composables/useNow'
-import type { Analytics, RunStatus } from '../../utils/analytics'
+import { RECENT_WINDOW, type Analytics, type RunStatus } from '../../utils/analytics'
+import { shortDate } from '../../utils/chart'
 import { formatAgo, formatDuration } from '../../utils/format'
 import { buildTarget } from '../../utils/jobs'
 
@@ -18,11 +19,17 @@ interface Kpi {
   title: string
   value: string
   detail: string
+  /** Smaller lines under the detail: how the value came about. */
+  notes?: string[]
   tone?: Tone
   hint?: string
   selected?: boolean
   action?: () => void
 }
+
+const pctText = (v: number | null) => (v === null ? '-' : `${v}%`)
+const toneOf = (v: number | null): Tone => (v === null ? undefined : v >= 80 ? 'ok' : v >= 50 ? 'warn' : 'bad')
+const day = (iso?: string) => (iso ? shortDate(new Date(iso)) : '-')
 
 const toggle = (s: RunStatus) => () => emit('status', props.status === s ? undefined : s)
 
@@ -30,29 +37,60 @@ const kpis = computed<Kpi[]>(() => {
   const a = props.analytics
   const rate = a.successRate
   const last = a.lastSuccess
+  const s = a.medianSample
+  const r = a.recent
+  const f = a.failures
+  // With more builds than the window, the headline is the latest builds and the history goes below.
+  const windowed = a.finishedCount > RECENT_WINDOW
+  const since = r.since ? ` since ${day(r.since)}` : ''
   return [
     {
       title: 'Success rate',
-      value: rate === null ? '-' : `${rate}%`,
-      detail: a.finishedCount ? `${a.finishedCount - a.failedCount} of ${a.finishedCount} builds succeeded` : 'no finished builds',
-      tone: rate === null ? undefined : rate >= 80 ? 'ok' : rate >= 50 ? 'warn' : 'bad',
-      hint: 'Show succeeded builds',
+      value: pctText(windowed ? r.successRate : rate),
+      detail: !a.finishedCount
+        ? 'no finished builds'
+        : windowed
+          ? `${r.count - r.failed} of the last ${r.count} builds succeeded`
+          : `${a.finishedCount - a.failedCount} of ${a.finishedCount} builds succeeded`,
+      notes: windowed ? [`all time ${pctText(rate)}: ${a.finishedCount - a.failedCount} of ${a.finishedCount}${since}`] : since ? [since.trim()] : [],
+      tone: toneOf(windowed ? r.successRate : rate),
+      hint: windowed
+        ? `The share of the latest ${RECENT_WINDOW} finished builds that succeeded, so old failures do not hide how things run now. ` +
+          'The line below counts every build on record. Click to show the succeeded builds.'
+        : 'Click to show the succeeded builds.',
       selected: props.status === 'Succeeded',
       action: a.finishedCount ? toggle('Succeeded') : undefined,
     },
     {
       title: 'Failed builds',
       value: String(a.failedCount),
-      detail: a.failedCount ? 'click to list them' : 'nothing to look at',
-      tone: a.failedCount ? 'bad' : 'ok',
-      hint: 'Show failed builds',
+      detail: !a.failedCount
+        ? 'nothing to look at'
+        : f.failingNow.length
+          ? `latest ${f.failingNow.join(' and ')} build failed`
+          : `last one ${formatAgo(f.last, now.value)}, fixed since`,
+      notes: !a.failedCount
+        ? []
+        : [
+            f.days <= 1 ? `all on ${day(f.first)}` : `${day(f.first)} to ${day(f.last)}, on ${f.days} days`,
+            ...(f.busiestDay ? [`most on ${day(f.busiestDay.date)}: ${f.busiestDay.count}`] : []),
+          ],
+      tone: f.failingNow.length ? 'bad' : undefined,
+      hint: 'Red only while the latest build of a kernel failed. Click to list the failed builds.',
       selected: props.status === 'Failed',
       action: a.failedCount ? toggle('Failed') : undefined,
     },
     {
       title: 'Typical build time',
       value: a.medianBuildSec ? formatDuration(a.medianBuildSec) : '-',
-      detail: 'median of successful builds',
+      detail: s.count ? `median of ${s.count} successful build${s.count === 1 ? '' : 's'}` : 'no successful build yet',
+      notes: [
+        ...(s.count > 1 ? [`range ${formatDuration(s.minSec)} to ${formatDuration(s.maxSec)}`] : []),
+        ...(s.skipped ? [`${s.skipped} under ${formatDuration(s.thresholdSec)} left out: nothing compiled`] : []),
+      ],
+      hint:
+        'The middle duration of the successful builds in the selected kernel, from the start to the end of the job. ' +
+        `Builds shorter than ${formatDuration(s.thresholdSec)} are left out: they found their packages already built.`,
     },
     {
       title: 'Last success',
@@ -75,13 +113,14 @@ const kpis = computed<Kpi[]>(() => {
       :type="k.action ? 'button' : undefined"
       class="kpi"
       :class="[k.tone, { clickable: !!k.action, selected: k.selected }]"
-      :title="k.action ? k.hint : undefined"
+      :title="k.hint"
       :aria-pressed="k.action && k.selected !== undefined ? k.selected : undefined"
       @click="k.action?.()"
     >
       <div class="title">{{ k.title }}</div>
       <div class="value">{{ k.value }}</div>
       <div class="detail">{{ k.detail }}</div>
+      <div v-for="n in k.notes" :key="n" class="note">{{ n }}</div>
     </component>
   </div>
 </template>
@@ -94,6 +133,9 @@ const kpis = computed<Kpi[]>(() => {
 }
 
 .kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   padding: 16px 18px;
   text-align: left;
   font: inherit;
@@ -151,5 +193,10 @@ const kpis = computed<Kpi[]>(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.note {
+  margin-top: 2px;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
 }
 </style>

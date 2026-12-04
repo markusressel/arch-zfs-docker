@@ -5,10 +5,11 @@ import { useNow } from '../../composables/useNow'
 import type { JobStatus, JobSummary } from '../../types/api'
 import { estimateDuration, etaText, progressPercent } from '../../utils/estimate'
 import { formatDuration } from '../../utils/format'
-import { isFinished, isRemoval } from '../../utils/jobs'
+import { buildRequest, isFinished, isRemoval, jobKernel, jobZfs } from '../../utils/jobs'
 import AppButton from '../ui/AppButton.vue'
 import ProgressBar from '../ui/ProgressBar.vue'
 import StatusPill, { type PillTone } from '../ui/StatusPill.vue'
+import PackagesLink from '../analytics/PackagesLink.vue'
 
 const props = defineProps<{
   job: JobSummary
@@ -39,17 +40,20 @@ const estimate = computed(() => (running.value ? estimateDuration(props.history,
 const startedAt = computed(() => (props.job.startTime ? dates.time(props.job.startTime) : '-'))
 const kernelLabel = computed(() => {
   if (isRemoval(props.job)) return `remove ${props.job.package ?? 'package'}`
-  const { variant, kernelVersion, zfsVersion } = props.job
-  if (!variant && !kernelVersion && !zfsVersion) return ''
-  return [variant ? 'lts' : 'linux', kernelVersion, zfsVersion && `zfs ${zfsVersion}`].filter(Boolean).join(' ')
+  const { variant } = props.job
+  const kernel = jobKernel(props.job)
+  const zfs = jobZfs(props.job)
+  if (!variant && !kernel && !zfs) return ''
+  return [variant ? 'lts' : 'linux', kernel, zfs && `zfs ${zfs}`].filter(Boolean).join(' ')
 })
+const requestTitle = computed(() => (isRemoval(props.job) ? undefined : `Requested: ${buildRequest(props.job)}`))
 </script>
 
 <template>
   <tr>
     <td>
       <code>{{ job.name }}</code>
-      <div v-if="kernelLabel" class="muted small">{{ kernelLabel }}</div>
+      <div v-if="kernelLabel" class="muted small" :title="requestTitle">{{ kernelLabel }}</div>
       <div v-if="job.unsupportedKernel" class="unsupported small" title="Built with --enable-linux-experimental: OpenZFS does not support this kernel">
         unsupported kernel allowed
       </div>
@@ -68,7 +72,7 @@ const kernelLabel = computed(() => {
     <td>
       <div class="actions">
         <AppButton size="small" @click="emit('logs')">Logs</AppButton>
-        <AppButton v-if="packagesKernel" size="small" :to="{ name: 'dashboard', query: { q: packagesKernel } }">Packages</AppButton>
+        <PackagesLink :job="job" :kernel="packagesKernel" />
         <AppButton v-if="showKubectl" size="small" @click="emit('kubectl')">kubectl</AppButton>
         <AppButton v-if="finished" size="small" @click="emit('delete')">Delete</AppButton>
       </div>

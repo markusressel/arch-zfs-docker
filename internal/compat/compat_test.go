@@ -186,6 +186,47 @@ func TestKernelTitleRe(t *testing.T) {
 	}
 }
 
+func TestAnnotateResolvesVersions(t *testing.T) {
+	dir := t.TempDir()
+	logs := filepath.Join(dir, "logs")
+	os.MkdirAll(logs, 0o755)
+	os.WriteFile(filepath.Join(logs, "latest.log"), []byte("==> Latest available linux-lts in official repos: 6.18.5-1\n==> Using OpenZFS version: 2.4.4\n"), 0o644)
+	os.WriteFile(filepath.Join(logs, "pinned.log"), []byte("==> Requested linux version: 7.2.8.arch1-2\n==> Requested OpenZFS version: 2.4.3 (overriding the AUR default)\n"), 0o644)
+	os.WriteFile(filepath.Join(logs, "running.log"), []byte("==> Refreshing Arch pacman database...\n"), 0o644)
+	tr := NewTracker(dir)
+
+	jobs := []k8s.JobSummary{
+		{Name: "latest", Status: k8s.StatusSucceeded, Variant: "lts"},
+		{Name: "pinned", Status: k8s.StatusSucceeded, KernelVersion: "7.2.8-arch1-2"},
+		{Name: "running", Status: k8s.StatusRunning},
+		{Name: "pending", Status: k8s.StatusPending},
+	}
+	tr.Annotate(jobs)
+	if j := jobs[0]; j.ResolvedKernel != "6.18.5-1" || j.ResolvedZfs != "2.4.4" {
+		t.Errorf("latest: %q %q", j.ResolvedKernel, j.ResolvedZfs)
+	}
+	if j := jobs[1]; j.ResolvedKernel != "7.2.8.arch1-2" || j.ResolvedZfs != "2.4.3" {
+		t.Errorf("pinned: %q %q", j.ResolvedKernel, j.ResolvedZfs)
+	}
+	if jobs[2].ResolvedKernel != "" || jobs[3].ResolvedKernel != "" {
+		t.Errorf("no versions yet: %+v", jobs[2:])
+	}
+
+	// A running job is read again until its log names the versions, and classified once it failed.
+	os.WriteFile(filepath.Join(logs, "running.log"), []byte("==> Latest available linux in official repos: 7.2.9.arch1-1\n==> Using OpenZFS version: 2.4.4\n"), 0o644)
+	again := []k8s.JobSummary{{Name: "running", Status: k8s.StatusRunning}}
+	tr.Annotate(again)
+	if again[0].ResolvedKernel != "7.2.9.arch1-1" {
+		t.Errorf("running: %q", again[0].ResolvedKernel)
+	}
+	os.WriteFile(filepath.Join(logs, "running.log"), []byte("==> Latest available linux in official repos: 7.2.9.arch1-1\nERROR: pacman -S foo: exit status 1\n"), 0o644)
+	failed := []k8s.JobSummary{{Name: "running", Status: k8s.StatusFailed}}
+	tr.Annotate(failed)
+	if failed[0].Failure == nil || failed[0].ResolvedKernel != "7.2.9.arch1-1" {
+		t.Errorf("failed after running: %+v", failed[0])
+	}
+}
+
 func TestAnnotateClassifiesFailedBuilds(t *testing.T) {
 	dir := t.TempDir()
 	os.MkdirAll(filepath.Join(dir, "logs"), 0o755)

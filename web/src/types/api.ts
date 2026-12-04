@@ -24,6 +24,10 @@ export interface JobSummary {
   unsupportedKernel?: boolean
   /** Why a failed build failed, classified from its log */
   failure?: BuildFailure
+  /** Kernel version the build used or tried to build, from its log; for "latest" the one current at the time */
+  resolvedKernel?: string
+  /** OpenZFS version the build used or tried to build, from its log */
+  resolvedZfs?: string
 }
 
 export interface BuildFailure {

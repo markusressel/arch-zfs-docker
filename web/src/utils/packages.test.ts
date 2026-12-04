@@ -40,7 +40,13 @@ describe('build <-> package matching', () => {
     expect(findBuildForPackage(pkg('zfs-linux-lts', '6.18.55.1'), jobs)?.name).toBe('lts-job')
   })
 
-  it('ignores failed jobs, "latest" jobs, kernel independent packages and other ZFS versions', () => {
+  it('matches a "latest" job by the versions from its log', () => {
+    const p = pkg('zfs-linux', '7.2.9.arch1.1')
+    expect(findBuildForPackage(p, [job('x', { kernelVersion: '', resolvedKernel: '7.2.9.arch1-1', resolvedZfs: '2.4.4' })])?.name).toBe('x')
+    expect(findBuildForPackage(p, [job('x', { kernelVersion: '', resolvedKernel: '7.2.9.arch1-1', resolvedZfs: '2.4.3' })])).toBeUndefined()
+  })
+
+  it('ignores failed jobs, "latest" jobs without a version from the log, kernel independent packages and other ZFS versions', () => {
     const p = pkg('zfs-linux', '7.2.9.arch1.1')
     expect(findBuildForPackage(p, [job('x', { status: 'Failed' })])).toBeUndefined()
     expect(findBuildForPackage(p, [job('x', { kernelVersion: '' })])).toBeUndefined()

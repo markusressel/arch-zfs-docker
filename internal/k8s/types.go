@@ -60,6 +60,11 @@ type JobSummary struct {
 	UnsupportedKernel bool `json:"unsupportedKernel,omitempty"`
 	// Failure says why a failed job failed, classified from its log (nil when unknown).
 	Failure *Failure `json:"failure,omitempty"`
+	// ResolvedKernel and ResolvedZfs are the versions the build used or tried to build, read from its
+	// log: for "latest" the version the official repositories had at the time. Empty until the build
+	// has printed them.
+	ResolvedKernel string `json:"resolvedKernel,omitempty"`
+	ResolvedZfs    string `json:"resolvedZfs,omitempty"`
 }
 
 // Failure is the classified cause of a failed job.

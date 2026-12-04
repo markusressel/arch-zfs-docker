@@ -91,6 +91,8 @@ export function demoResponses(now = Date.now()): Record<string, unknown> {
           endTime: new Date(start + duration * 1000).toISOString(),
           durationSec: duration,
           variant,
+          resolvedKernel: version,
+          resolvedZfs: ZFS,
           failure: {
             category: 'environment',
             reason: 'Installing the build dependencies failed (pacman, mirror or network)',
@@ -109,6 +111,8 @@ export function demoResponses(now = Date.now()): Record<string, unknown> {
         endTime: new Date(end).toISOString(),
         durationSec: duration,
         variant,
+        resolvedKernel: version,
+        resolvedZfs: ZFS,
       })
       // The repository keeps the packages of the last four kernels.
       if (i >= releases.length - 4) {

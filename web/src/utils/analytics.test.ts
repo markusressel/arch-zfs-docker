@@ -27,10 +27,17 @@ describe('computeAnalytics', () => {
     expect(a.finishedCount).toBe(3)
     expect(a.successRate).toBe(67)
     expect(a.medianBuildSec).toBe(900)
+    expect(a.medianSample).toEqual({ count: 2, minSec: 600, maxSec: 1200, skipped: 0, thresholdSec: 120 })
     expect(a.lastSuccessAt).toBe('2026-01-02T00:00:00Z')
     expect(a.finished.map((b) => b.name)).toEqual(['a', 'b', 'c'])
     expect(a.failedCount).toBe(1)
     expect(a.lastSuccess?.name).toBe('b')
+  })
+
+  it('leaves successful builds that compiled nothing out of the median', () => {
+    const a = computeAnalytics([job('quick', 'Succeeded', 40), ...builds])
+    expect(a.medianBuildSec).toBe(900)
+    expect(a.medianSample).toMatchObject({ count: 2, skipped: 1 })
   })
 
   it('counts failures that never got to run', () => {
@@ -49,6 +56,24 @@ describe('computeAnalytics', () => {
     const a = computeAnalytics([])
     expect(a.successRate).toBeNull()
     expect(a.medianBuildSec).toBe(0)
+    expect(a.recent).toMatchObject({ count: 0, successRate: null })
+    expect(a.failures).toMatchObject({ failingNow: [], days: 0 })
+  })
+
+  it('tells the latest builds apart from the history', () => {
+    const t = (i: number) => new Date(Date.UTC(2026, 10, 1 + Math.floor(i / 20), 12, i % 20)).toISOString()
+    // 30 failures over two days, then 10 successes; newest first
+    const history = Array.from({ length: 40 }, (_, i) => job(`j${i}`, i < 30 ? 'Failed' : 'Succeeded', 300, t(i))).reverse()
+    const a = computeAnalytics(history)
+    expect(a.successRate).toBe(25)
+    expect(a.recent).toEqual({ count: 10, failed: 0, successRate: 100, since: t(0) })
+    expect(a.failures).toEqual({ first: t(0), last: t(29), failingNow: [], busiestDay: { date: t(0), count: 20 }, days: 2 })
+  })
+
+  it('names the kernels whose latest build failed', () => {
+    const a = computeAnalytics([lts('l2', 'Failed', 30), job('s', 'Succeeded', 600, '2026-01-03T00:00:00Z'), lts('l1', 'Succeeded', 600)])
+    expect(a.failures.failingNow).toEqual(['linux-lts'])
+    expect(a.failures.busiestDay).toBeUndefined()
   })
 })
 
@@ -58,6 +83,10 @@ describe('durationBuckets', () => {
     expect(counts['<1m']).toBe(1)
     expect(counts['5-15m']).toBe(1)
     expect(counts['15-30m']).toBe(1)
+  })
+
+  it('splits each bucket into succeeded and failed builds', () => {
+    for (const b of durationBuckets(computeAnalytics(builds).finished)) expect(b.succeeded + b.failed).toBe(b.count)
   })
 })
 

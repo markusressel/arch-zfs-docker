@@ -1,4 +1,5 @@
 import type { JobSummary, PackageInfo, VariantStatus } from '../types/api'
+import { jobKernel, jobZfs } from './jobs'
 
 export function filterPackages(packages: PackageInfo[], term: string): PackageInfo[] {
   const q = term.toLowerCase().trim()
@@ -23,13 +24,15 @@ function packageVariant(packageName: string): string | null {
 
 /**
  * Whether a build job produced (or at least explicitly targeted) the package.
- * Jobs that asked for "latest" carry no kernel version and cannot be matched.
+ * Jobs that asked for "latest" match by the version from their log; without it they cannot be matched.
  */
 export function jobBuiltPackage(job: JobSummary, pkg: PackageInfo): boolean {
-  if (job.status !== 'Succeeded' || !job.kernelVersion || !pkg.kernelVersion) return false
+  const kernel = jobKernel(job)
+  const zfs = jobZfs(job)
+  if (job.status !== 'Succeeded' || !kernel || !pkg.kernelVersion) return false
   if (packageVariant(pkg.packageName) !== (job.variant || '')) return false
-  if (job.zfsVersion && job.zfsVersion !== pkg.version) return false
-  return dotted(job.kernelVersion) === dotted(pkg.kernelVersion)
+  if (zfs && zfs !== pkg.version) return false
+  return dotted(kernel) === dotted(pkg.kernelVersion)
 }
 
 /** Newest succeeded job (list is newest first) that built the package. */
