@@ -1,13 +1,46 @@
-# arch-zfs-builder
+<h1 align="center">
+  <img src="docs/assets/icon.svg" width="144" height="144" alt="arch-zfs-builder icon">
+  <br>
+  arch-zfs-builder
+  <br>
+</h1>
+
+<h4 align="center">ZFS packages for every new Arch Linux kernel, built on your own server.</h4>
+
+<div align="center">
+
+[![Programming Language](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)]()
+[![Web UI](https://img.shields.io/badge/Vue-4FC08D?logo=vuedotjs&logoColor=white)]()
+[![Tests](https://github.com/markusressel/arch-zfs-builder/actions/workflows/test.yml/badge.svg)](https://github.com/markusressel/arch-zfs-builder/actions/workflows/test.yml)
+[![Documentation](https://img.shields.io/badge/docs-online-1793d1)](https://markusressel.github.io/arch-zfs-builder/)
+[![License](https://img.shields.io/badge/license-AGPLv3-blue.svg)](/LICENSE)
+
+</div>
+
+<p align="center">
+  <a href="https://markusressel.github.io/arch-zfs-builder/"><b>Documentation</b></a> ·
+  <a href="https://markusressel.github.io/arch-zfs-builder/demo/"><b>Demo of the web UI</b></a>
+</p>
+
+<p align="center"><img src="docs/screenshots/dashboard.png" width="90%" alt="Dashboard: upstream sync state and package catalog"></p>
 
 Builds `zfs-linux` and `zfs-utils` packages for the Arch Linux kernels (`linux`, `linux-lts`) as soon as Arch Linux
 publishes a new kernel, and serves them as a pacman repository. It runs in Kubernetes, or on one machine with Docker,
 and has a web UI for the kernels, the builds and their logs.
 
-**Documentation: https://markusressel.github.io/arch-zfs-builder/** · **Demo of the web UI:
-https://markusressel.github.io/arch-zfs-builder/demo/**
+## Features
 
-![Dashboard: upstream sync state and package catalog](docs/screenshots/dashboard.png)
+* [x] Builds `zfs-linux` and `zfs-utils` as soon as Arch Linux publishes a new `linux` or `linux-lts`
+* [x] Serves them as a pacman repository, optionally signed
+* [x] Knows which kernels OpenZFS supports, warns before a build that will probably fail
+* [x] Rebuilds the module when it no longer matches the OpenZFS version of `zfs-utils`
+* [x] Runs builds as Kubernetes Jobs, or as Docker containers on a single machine
+* [x] Web UI
+    * [x] Dashboard with the kernels of Arch Linux next to the packages of the repository
+    * [x] Install page with the `pacman.conf` section for each kernel
+    * [x] Builds of any kernel and OpenZFS version, with highlighted, searchable build logs
+    * [x] Analytics: failing kernels, success rates, build durations
+* [x] Prometheus metrics
 
 <details>
 <summary>More screenshots</summary>
