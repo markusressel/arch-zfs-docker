@@ -20,6 +20,8 @@ export interface Analytics {
 export interface Bucket {
   label: string
   count: number
+  succeeded: number
+  failed: number
 }
 
 const BUCKETS: Array<[label: string, lo: number, hi: number]> = [
@@ -58,7 +60,11 @@ export function bucketOf(durationSec: number): string {
 /** Jobs without a duration never ran and are left out. */
 export function durationBuckets(finished: JobSummary[]): Bucket[] {
   const timed = finished.filter((b) => b.durationSec > 0)
-  return BUCKETS.map(([label]) => ({ label, count: timed.filter((b) => bucketOf(b.durationSec) === label).length }))
+  return BUCKETS.map(([label]) => {
+    const inBucket = timed.filter((b) => bucketOf(b.durationSec) === label)
+    const failed = inBucket.filter((b) => b.status === 'Failed').length
+    return { label, count: inBucket.length, succeeded: inBucket.length - failed, failed }
+  })
 }
 
 export type RunStatus = 'Succeeded' | 'Failed'

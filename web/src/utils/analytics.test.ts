@@ -59,6 +59,10 @@ describe('durationBuckets', () => {
     expect(counts['5-15m']).toBe(1)
     expect(counts['15-30m']).toBe(1)
   })
+
+  it('splits each bucket into succeeded and failed builds', () => {
+    for (const b of durationBuckets(computeAnalytics(builds).finished)) expect(b.succeeded + b.failed).toBe(b.count)
+  })
 })
 
 describe('durationBuckets', () => {
