@@ -37,7 +37,7 @@ refused. See [New kernels and OpenZFS support](guides/new-kernels.md).
 |---|---|
 | Dashboard | Each kernel of Arch Linux next to the newest kernel with packages here, OpenZFS support, the last failed build with its cause, and the package catalog. |
 | Install | The `pacman.conf` section and the install command for the chosen kernel. |
-| Builds | A form to build any kernel and OpenZFS version, and the build jobs with their logs. |
+| Builds | A form to build any kernel and OpenZFS version, and the build jobs with their logs: highlighted, with collapsible sections, search, copy and download. |
 | Analytics | Failing kernels, success rates, build durations and a filterable list of builds. |
 | Settings | The check interval, the build node and display settings. |
 

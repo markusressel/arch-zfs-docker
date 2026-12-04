@@ -68,6 +68,11 @@ docs/                    this site (Zensical, zensical.toml)
 - Build logs can be fast. The log view collects chunks per animation frame (`requestAnimationFrame`) and keeps a
   bounded scrollback (`useLogStream`, `utils/logBuffer.ts`).
 - The log view scrolls with new output only while the user is at the bottom (`useStickToBottom`).
+- The log dialog shows the job's details above the log (from the build list) and renders one row per line, which the
+  bounded scrollback (20000 lines, a build log has about 2000) keeps cheap. `utils/logView.ts` classifies the lines
+  for highlighting (`==> ` steps, `  -> ` sub-steps, warnings, errors), makes each `==> ` line the header of a
+  collapsible section and runs the search (case-sensitive and regex toggles, Enter and Shift+Enter step through the
+  hits, Ctrl+F focuses the search). Copy and download take the whole buffer, collapsed sections included.
 - One component per concern in the matching `components/` folder, shared state in `composables/`, logic as pure
   functions in `utils/` with a `*.test.ts` next to them.
 
