@@ -1,5 +1,5 @@
 {
-  "name": "arch-zfs-docker-web",
+  "name": "arch-zfs-builder-web",
   "private": true,
   "version": "0.0.0",
   "type": "module",

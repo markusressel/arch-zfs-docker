@@ -7,10 +7,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/markusressel/arch-zfs-docker/internal/builder"
-	"github.com/markusressel/arch-zfs-docker/internal/config"
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
-	"github.com/markusressel/arch-zfs-docker/internal/server"
+	"github.com/markusressel/arch-zfs-builder/internal/builder"
+	"github.com/markusressel/arch-zfs-builder/internal/config"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/server"
 )
 
 func main() {

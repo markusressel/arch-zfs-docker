@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
 )
 
 const header = `==> Requested linux version: 7.3.1.arch1-1

@@ -7,7 +7,7 @@
 # mounted read-only into the container "index" only.
 #
 # Adjust the names below if yours differ: the namespace (arch-repo), the Secret (zfslocal-signing-key),
-# the PVC (arch-repo-data) and the image of the service (ghcr.io/markusressel/arch-zfs-docker, also
+# the PVC (arch-repo-data) and the image of the service (ghcr.io/markusressel/arch-zfs-builder, also
 # when BUILDER_IMAGE points elsewhere).
 #
 # Also label the namespace with pod-security.kubernetes.io/enforce: baseline. A privileged or hostPath
@@ -50,7 +50,7 @@ spec:
   - name: archImage
     expression: "'^(docker\\\\.io/)?(library/)?archlinux:base-devel(@sha256:[a-f0-9]{64})?$'"
   - name: serviceImage
-    expression: "'^ghcr\\\\.io/markusressel/arch-zfs-docker(:[A-Za-z0-9_.-]+)?(@sha256:[a-f0-9]{64})?$'"
+    expression: "'^ghcr\\\\.io/markusressel/arch-zfs-builder(:[A-Za-z0-9_.-]+)?(@sha256:[a-f0-9]{64})?$'"
   validations:
   # The pod
   - expression: "!has(object.spec.ephemeralContainers) || size(object.spec.ephemeralContainers) == 0"

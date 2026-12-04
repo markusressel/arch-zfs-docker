@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/compat"
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/compat"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
 )
 
 const fixturePkg = "zfs-linux-2.4.4_7.2.8.arch1.2-1-x86_64.pkg.tar.zst"

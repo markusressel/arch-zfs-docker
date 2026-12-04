@@ -17,14 +17,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/compat"
-	"github.com/markusressel/arch-zfs-docker/internal/config"
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
-	"github.com/markusressel/arch-zfs-docker/internal/kernel"
-	"github.com/markusressel/arch-zfs-docker/internal/repo"
-	"github.com/markusressel/arch-zfs-docker/internal/scheduler"
-	"github.com/markusressel/arch-zfs-docker/internal/ui"
-	"github.com/markusressel/arch-zfs-docker/internal/zfs"
+	"github.com/markusressel/arch-zfs-builder/internal/compat"
+	"github.com/markusressel/arch-zfs-builder/internal/config"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/kernel"
+	"github.com/markusressel/arch-zfs-builder/internal/repo"
+	"github.com/markusressel/arch-zfs-builder/internal/scheduler"
+	"github.com/markusressel/arch-zfs-builder/internal/ui"
+	"github.com/markusressel/arch-zfs-builder/internal/zfs"
 )
 
 // arch is the only architecture the repository is built for.

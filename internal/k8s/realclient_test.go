@@ -313,7 +313,7 @@ func hostname() string {
 
 // In the cluster, build jobs take the builder from the image the service itself runs.
 func TestRealClientUsesItsOwnImageForTheBuilder(t *testing.T) {
-	f := &fakeKube{ownImage: "ghcr.io/example/arch-zfs-docker:v1.2.3"}
+	f := &fakeKube{ownImage: "ghcr.io/example/arch-zfs-builder:v1.2.3"}
 	c := newTestKube(t, f)
 	c.inCluster = true
 
@@ -321,7 +321,7 @@ func TestRealClientUsesItsOwnImageForTheBuilder(t *testing.T) {
 		t.Fatal(err)
 	}
 	b, _ := json.Marshal(f.created)
-	if !strings.Contains(string(b), `"image":"ghcr.io/example/arch-zfs-docker:v1.2.3"`) {
+	if !strings.Contains(string(b), `"image":"ghcr.io/example/arch-zfs-builder:v1.2.3"`) {
 		t.Errorf("init container does not use the service's image:\n%s", b)
 	}
 

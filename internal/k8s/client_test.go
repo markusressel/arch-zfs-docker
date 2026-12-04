@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/config"
+	"github.com/markusressel/arch-zfs-builder/internal/config"
 )
 
 func TestMockClient(t *testing.T) {

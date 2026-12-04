@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
 )
 
 func TestSummarizeBuilds(t *testing.T) {

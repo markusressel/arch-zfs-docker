@@ -116,7 +116,7 @@ func (l *Lister) Versions(variant string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "arch-zfs-docker/1.0")
+	req.Header.Set("User-Agent", "arch-zfs-builder/1.0")
 	resp, err := l.client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("fetch kernel list: %w", err)

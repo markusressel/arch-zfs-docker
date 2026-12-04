@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
-	"github.com/markusressel/arch-zfs-docker/internal/kernel"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/kernel"
 )
 
 // dotted returns the kernel version in package file name form, without epoch.

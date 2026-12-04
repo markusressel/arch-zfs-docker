@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/compat"
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
-	"github.com/markusressel/arch-zfs-docker/internal/repo"
+	"github.com/markusressel/arch-zfs-builder/internal/compat"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/repo"
 )
 
 // fakeUpstream serves the Arch Linux package API for the given kernel packages (name -> pkgver-pkgrel).

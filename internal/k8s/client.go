@@ -19,9 +19,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/builder"
-	"github.com/markusressel/arch-zfs-docker/internal/config"
-	"github.com/markusressel/arch-zfs-docker/internal/kernel"
+	"github.com/markusressel/arch-zfs-builder/internal/builder"
+	"github.com/markusressel/arch-zfs-builder/internal/config"
+	"github.com/markusressel/arch-zfs-builder/internal/kernel"
 )
 
 // RealClient implements K8sClient talking directly to the Kubernetes API.

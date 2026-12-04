@@ -15,8 +15,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/markusressel/arch-zfs-docker/internal/kernel"
-	"github.com/markusressel/arch-zfs-docker/internal/zfs"
+	"github.com/markusressel/arch-zfs-builder/internal/kernel"
+	"github.com/markusressel/arch-zfs-builder/internal/zfs"
 )
 
 // BuildJob is one build of the ZFS packages for a kernel, configured like the build jobs via environment

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/markusressel/arch-zfs-docker/internal/builder"
-	"github.com/markusressel/arch-zfs-docker/internal/compat"
+	"github.com/markusressel/arch-zfs-builder/internal/builder"
+	"github.com/markusressel/arch-zfs-builder/internal/compat"
 )
 
 // The server learns kernel/ZFS incompatibilities from build logs (internal/compat): the log lines it

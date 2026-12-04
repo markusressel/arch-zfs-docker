@@ -1,4 +1,4 @@
-module github.com/markusressel/arch-zfs-docker
+module github.com/markusressel/arch-zfs-builder
 
 go 1.26.6
 

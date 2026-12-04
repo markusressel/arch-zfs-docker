@@ -23,7 +23,7 @@ spec:
       #   kubernetes.io/hostname: "<node-name>"
       containers:
       - name: server
-        image: ghcr.io/markusressel/arch-zfs-docker:latest
+        image: ghcr.io/markusressel/arch-zfs-builder:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 8080

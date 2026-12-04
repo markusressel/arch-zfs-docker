@@ -38,7 +38,7 @@ function nextTheme() {
         <h1 class="text-title-large font-weight-bold">Arch Linux ZFS Repository</h1>
       </RouterLink>
       <v-spacer />
-      <v-chip v-if="demo" color="warning" href="https://github.com/markusressel/arch-zfs-docker" target="_blank" rel="noopener">
+      <v-chip v-if="demo" color="warning" href="https://github.com/markusressel/arch-zfs-builder" target="_blank" rel="noopener">
         Demo with made-up data
       </v-chip>
       <v-chip color="success" class="d-none d-sm-flex">{{ settings?.repoName || 'zfslocal' }} • x86_64</v-chip>

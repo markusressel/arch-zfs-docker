@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/compat"
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/compat"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
 )
 
 // Prometheus metrics in the text exposition format. They are computed on every scrape from the

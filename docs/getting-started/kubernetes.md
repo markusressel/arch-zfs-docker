@@ -14,7 +14,7 @@ pacman, browser ──> Ingress ──> Service ──> arch-repo-server ──(
 ```
 
 The manifests are in
-[`deploy/k8s/`](https://github.com/markusressel/arch-zfs-docker/tree/main/deploy/k8s).
+[`deploy/k8s/`](https://github.com/markusressel/arch-zfs-builder/tree/main/deploy/k8s).
 
 ## Requirements
 
@@ -78,7 +78,7 @@ The Settings page of the web UI changes it at runtime, until the next restart.
 
 ## Updates
 
-The image `ghcr.io/markusressel/arch-zfs-docker:latest` is published on every push to `main`. The Deployment uses
+The image `ghcr.io/markusressel/arch-zfs-builder:latest` is published on every push to `main`. The Deployment uses
 `imagePullPolicy: Always`, so a restart pulls the newest one:
 
 ```bash
