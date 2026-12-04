@@ -19,6 +19,7 @@ import (
 
 	"github.com/markusressel/arch-zfs-builder/internal/compat"
 	"github.com/markusressel/arch-zfs-builder/internal/config"
+	"github.com/markusressel/arch-zfs-builder/internal/history"
 	"github.com/markusressel/arch-zfs-builder/internal/k8s"
 	"github.com/markusressel/arch-zfs-builder/internal/kernel"
 	"github.com/markusressel/arch-zfs-builder/internal/repo"
@@ -37,6 +38,7 @@ type Server struct {
 	k8sClient k8s.K8sClient
 	scheduler *scheduler.Scheduler
 	compat    *compat.Tracker
+	history   *history.Store
 	kernels   *kernel.Lister
 	zfsLister *zfs.Lister
 	mux       *http.ServeMux
@@ -69,6 +71,7 @@ func NewServer(cfg *config.Config, k8sClient k8s.K8sClient) *Server {
 		k8sClient: k8sClient,
 		scheduler: sched,
 		compat:    tracker,
+		history:   history.NewStore(cfg.RepoDir),
 		kernels:   kernel.NewLister(),
 		zfsLister: zfs.NewLister(),
 		mux:       http.NewServeMux(),
@@ -395,8 +398,11 @@ func (s *Server) handleAPIListBuilds(w http.ResponseWriter, r *http.Request) {
 	s.observeInBackground(jobs)
 	// Why each failed build failed; every log is read once, later requests come from the cache.
 	s.compat.Annotate(jobs)
+	// Builds whose job was deleted stay in the list; records read from a log get annotated too.
+	all := s.history.Merge(jobs)
+	s.compat.Annotate(all)
 
-	writeJSON(w, http.StatusOK, jobs)
+	writeJSON(w, http.StatusOK, all)
 }
 
 // existingBuild returns the zfs-linux package already built for the requested
@@ -490,6 +496,7 @@ func (s *Server) handleAPIZfsVersions(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleAPIDeleteBuild(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	s.recordHistory()
 	if err := s.k8sClient.DeleteJob(name); err != nil {
 		if errors.Is(err, k8s.ErrJobNotFound) {
 			http.Error(w, err.Error(), http.StatusNotFound)
@@ -501,6 +508,15 @@ func (s *Server) handleAPIDeleteBuild(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// recordHistory lets the build history see the current jobs, so a job about to be deleted is
+// recorded with everything known about it.
+func (s *Server) recordHistory() {
+	if jobs, err := s.k8sClient.ListJobs(); err == nil {
+		s.compat.Annotate(jobs)
+		s.history.Merge(jobs)
+	}
+}
+
 // handleAPIDeleteFinishedBuilds removes all succeeded and failed jobs.
 func (s *Server) handleAPIDeleteFinishedBuilds(w http.ResponseWriter, r *http.Request) {
 	jobs, err := s.k8sClient.ListJobs()
@@ -508,6 +524,8 @@ func (s *Server) handleAPIDeleteFinishedBuilds(w http.ResponseWriter, r *http.Re
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	s.compat.Annotate(jobs)
+	s.history.Merge(jobs) // the history keeps the builds
 	deleted := 0
 	for _, j := range jobs {
 		if !j.IsFinished() {

@@ -31,7 +31,8 @@ export function useBuilds() {
   return {
     builds,
     loaded,
-    finishedCount: computed(() => builds.value.filter(isFinished).length),
+    // Jobs "Clear finished" can delete; archived builds have no job left.
+    finishedCount: computed(() => builds.value.filter((j) => isFinished(j) && !j.archived).length),
     /** Running or pending builds; maintenance jobs do not count. */
     activeCount: computed(() => countActiveBuilds(builds.value)),
     refresh,

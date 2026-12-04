@@ -1,7 +1,8 @@
 # Failed builds
 
-The server keeps the log of every build in `/repo/logs/<job>.log`, also after the Job or container is gone. Click a
-build on the Builds or Analytics page to open it.
+The server keeps the log of every build in `/repo/logs/<job>.log`, also after the Job or container is gone, and the
+build itself in its build history (`/repo/builds.json`): a deleted job stays on the Builds and Analytics pages, marked
+"archived". Click a build to open its log.
 
 ## The cause of a failure
 

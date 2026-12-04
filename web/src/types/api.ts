@@ -28,6 +28,8 @@ export interface JobSummary {
   resolvedKernel?: string
   /** OpenZFS version the build used or tried to build, from its log */
   resolvedZfs?: string
+  /** The job is gone; the build history keeps the build and its log */
+  archived?: boolean
 }
 
 export interface BuildFailure {
