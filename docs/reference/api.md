@@ -16,7 +16,7 @@ for example at the Ingress.
 
 | Request | Response |
 |---|---|
-| `GET /api/upstream` | Per kernel package (`linux`, `linux-lts`): `upstreamKernel`, `localKernel`, `upToDate`, `checkedAt` and, while not up to date, `compat` (see [New kernels and OpenZFS support](../guides/new-kernels.md)). |
+| `GET /api/upstream` | Per kernel package (`linux`, `linux-lts`): `upstreamKernel`, `localKernel`, `upToDate`, `checkedAt`, `zfsVersion` while the module for the newest kernel is built for an older OpenZFS release than `zfs-utils` (the release it gets rebuilt for), and, while the newest kernel has no package, `compat` (see [New kernels and OpenZFS support](../guides/new-kernels.md)). |
 | `POST /api/upstream/check` | Checks Arch Linux now and starts the builds that are needed. Returns `{"status": "check_started"}`. |
 | `GET /api/builds` | All build and maintenance jobs, newest first: `name`, `status` (`Pending`, `Running`, `Succeeded`, `Failed`), `startTime`, `endTime`, `durationSec`, `variant`, and for failed builds `failure` with `category`, `reason` and `evidence` (see [Failed builds](../guides/failed-builds.md)). |
 | `POST /api/builds` | Starts a build, see below. `202` with the job. |

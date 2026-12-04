@@ -42,6 +42,10 @@ type VariantStatus struct {
 	// Compat is set while the variant is not up to date: whether the packaged OpenZFS
 	// release can be expected to build against the upstream kernel.
 	Compat *compat.Info `json:"compat,omitempty"`
+	// ZfsVersion is set when the module package for the upstream kernel exists, but only for an
+	// older OpenZFS release than the repository's zfs-utils: the module requires its exact
+	// zfs-utils version, so pacman cannot upgrade until the module is rebuilt for this release.
+	ZfsVersion string `json:"zfsVersion,omitempty"`
 }
 
 // defaultUpstreamURL is the Arch Linux package API; %s is the kernel package name.
@@ -193,11 +197,13 @@ func (s *Scheduler) GetStatus() map[string]*VariantStatus {
 	}
 
 	for _, st := range out {
+		hasMatch := st.UpToDate || st.ZfsVersion != ""
 		if haveRepo {
-			st.LocalKernel, st.UpToDate = localKernelState(pkgs, st.KernelPkg, st.UpstreamKernel)
+			st.LocalKernel, hasMatch, st.ZfsVersion = localState(pkgs, st.KernelPkg, st.UpstreamKernel)
+			st.UpToDate = hasMatch && st.ZfsVersion == ""
 		}
 		st.Compat = nil
-		if !st.UpToDate && s.compat != nil {
+		if !hasMatch && s.compat != nil {
 			info := s.compat.Assess(st.UpstreamKernel)
 			st.Compat = &info
 		}
@@ -249,15 +255,16 @@ func (s *Scheduler) CheckVariant(variant string) (*VariantStatus, bool, error) {
 		return nil, false, fmt.Errorf("get local repo summary: %w", err)
 	}
 
-	latestLocalKernel, hasMatch := localKernelState(summary.Packages, kernelPkg, upstreamVer)
+	latestLocalKernel, hasMatch, staleZfs := localState(summary.Packages, kernelPkg, upstreamVer)
 
 	status := &VariantStatus{
 		Variant:        variant,
 		KernelPkg:      kernelPkg,
 		UpstreamKernel: upstreamVer,
 		LocalKernel:    latestLocalKernel,
-		UpToDate:       hasMatch,
+		UpToDate:       hasMatch && staleZfs == "",
 		CheckedAt:      time.Now(),
+		ZfsVersion:     staleZfs,
 	}
 	if !hasMatch && s.compat != nil {
 		info := s.compat.Assess(upstreamVer)
@@ -270,7 +277,17 @@ func (s *Scheduler) CheckVariant(variant string) (*VariantStatus, bool, error) {
 	s.statuses[kernelPkg] = &stored
 	s.mu.Unlock()
 
-	return status, !hasMatch, nil
+	return status, !status.UpToDate, nil
+}
+
+// localState returns the newest kernel version built for kernelPkg, whether a module package for
+// upstreamVer exists, and the OpenZFS release it must be rebuilt for ("" if none, see outdatedModuleZfs).
+func localState(pkgs []repo.PackageInfo, kernelPkg, upstreamVer string) (latest string, match bool, staleZfs string) {
+	latest, match = localKernelState(pkgs, kernelPkg, upstreamVer)
+	if match {
+		staleZfs = outdatedModuleZfs(pkgs, kernelPkg, upstreamVer)
+	}
+	return latest, match, staleZfs
 }
 
 // localKernelState returns the newest kernel version built for kernelPkg and
@@ -291,6 +308,30 @@ func localKernelState(pkgs []repo.PackageInfo, kernelPkg, upstreamVer string) (l
 		}
 	}
 	return latest, match
+}
+
+// outdatedModuleZfs returns the OpenZFS release of the newest zfs-utils package if no module
+// package of kernelPkg for upstreamVer is built for it or a newer one, and "" otherwise. A build
+// for another kernel variant publishes a new zfs-utils, which replaces the old one in the
+// database, while this variant's module still depends on the old zfs-utils version.
+func outdatedModuleZfs(pkgs []repo.PackageInfo, kernelPkg, upstreamVer string) string {
+	utils, module := "", ""
+	for _, p := range pkgs {
+		switch {
+		case p.PackageName == "zfs-utils" && p.KernelVersion == "":
+			if utils == "" || kernel.Compare(p.Version, utils) > 0 {
+				utils = p.Version
+			}
+		case p.PackageName == "zfs-"+kernelPkg && kernel.Matches(p.KernelVersion, upstreamVer):
+			if module == "" || kernel.Compare(p.Version, module) > 0 {
+				module = p.Version
+			}
+		}
+	}
+	if utils == "" || module == "" || kernel.Compare(module, utils) >= 0 {
+		return ""
+	}
+	return utils
 }
 
 // hasActiveJob reports whether a build for the kernel variant is pending or running
@@ -334,11 +375,19 @@ func (s *Scheduler) CheckAllAndTrigger() {
 		} else if needsBuild && hasActiveJob(activeJobs, v) {
 			log.Printf("[scheduler] Build for %s is already running, not starting another one (upstream: %s)\n", status.KernelPkg, status.UpstreamKernel)
 		} else if needsBuild {
-			log.Printf("[scheduler] NEW KERNEL DETECTED for %s! Upstream: %s (local: %s). Triggering build job...\n",
-				status.KernelPkg, status.UpstreamKernel, status.LocalKernel)
+			if status.ZfsVersion != "" {
+				log.Printf("[scheduler] zfs-utils is at OpenZFS %s, but %s for %s is built for an older release. Triggering build job...\n",
+					status.ZfsVersion, "zfs-"+status.KernelPkg, status.UpstreamKernel)
+			} else {
+				log.Printf("[scheduler] NEW KERNEL DETECTED for %s! Upstream: %s (local: %s). Triggering build job...\n",
+					status.KernelPkg, status.UpstreamKernel, status.LocalKernel)
+			}
 
+			// With a ZfsVersion the job builds the module for that release, although a module for
+			// the kernel exists already (for the older release).
 			job, err := s.k8sClient.TriggerBuild(k8s.BuildRequest{
 				Variant:    v,
+				ZfsVersion: status.ZfsVersion,
 				ForceBuild: false,
 			})
 			if err != nil {
