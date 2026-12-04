@@ -5,7 +5,7 @@ import { useDateFormat } from '../../composables/useDateFormat'
 import { useNow } from '../../composables/useNow'
 import type { JobStatus, JobSummary } from '../../types/api'
 import { failureCategory } from '../../utils/failure'
-import { formatDuration } from '../../utils/format'
+import { formatAgo, formatDuration } from '../../utils/format'
 import { buildRequest, buildTarget, isRemoval } from '../../utils/jobs'
 import StatusPill, { type PillTone } from '../ui/StatusPill.vue'
 
@@ -37,8 +37,8 @@ const fields = computed(() => {
   return [
     { label: 'Target', value: target.value },
     { label: 'Requested', value: request.value !== target.value ? request.value : '' },
-    { label: 'Started', value: j.startTime ? dates.dateTime(j.startTime) : '' },
-    { label: 'Finished', value: j.endTime ? dates.dateTime(j.endTime) : '' },
+    { label: 'Started', value: j.startTime ? `${formatAgo(j.startTime, now.value)} · ${dates.dateTime(j.startTime)}` : '' },
+    { label: 'Finished', value: j.endTime ? `${formatAgo(j.endTime, now.value)} · ${dates.dateTime(j.endTime)}` : '' },
     { label: 'Duration', value: duration.value, mono: true },
     { label: 'Pod', value: j.podName ?? '', mono: true },
     { label: 'Namespace', value: j.namespace, mono: true },
