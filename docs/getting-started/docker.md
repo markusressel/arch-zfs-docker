@@ -22,7 +22,10 @@ With `BUILD_RUNNER=auto` (the default) the server uses Kubernetes when it finds 
 
 Each build is a container of `archlinux:base-devel`, like a Kubernetes Job. The server uploads its own executable into
 the container and runs it in builder mode (`<binary> builder build`). That only works with a statically linked
-binary: `just build` and the Dockerfile set `CGO_ENABLED=0`, a plain `go build` may not.
+binary.
+
+!!! note "Static binary"
+    `just build` and the Dockerfile set `CGO_ENABLED=0`, a plain `go build` may not.
 
 The repository directory is bind-mounted at `/repo` in every build container, so the path has to exist on the Docker
 host.
@@ -42,7 +45,7 @@ docker run -d --name arch-repo \
   ghcr.io/markusressel/arch-zfs-builder:latest
 ```
 
-!!! warning
+!!! danger "Root access"
     Access to the Docker socket is root access to the host. Run this only on a machine where that is acceptable.
 
 ## The scripts in `builder/`
@@ -55,4 +58,5 @@ cd builder
 REPOSITORY_NAME="zfslocal" REPOSITORY_PATH=~/zfs-repo ./populate-package-repository.sh
 ```
 
-They are not maintained together with the server and know nothing about OpenZFS support or failed builds.
+!!! warning "Not maintained"
+    They are not maintained together with the server and know nothing about OpenZFS support or failed builds.

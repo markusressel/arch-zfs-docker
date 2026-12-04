@@ -34,11 +34,11 @@ sudo pacman -Syu --ignore linux-lts,linux-lts-headers,zfs-linux-lts,zfs-linux-lt
 The kernel and the ZFS packages stay at the versions you have; everything else is updated. Packages that are not
 installed, such as the headers, do not matter in the list.
 
-Ignoring only the kernel is not enough. pacman would still upgrade `zfs-linux` to the newest package of the
-repository, which needs a newer kernel than the one you keep. `zfs-utils` is in the list because `zfs-linux` needs the
-`zfs-utils` of its own OpenZFS version.
+!!! warning "Ignoring only the kernel is not enough"
+    pacman would still upgrade `zfs-linux` to the newest package of the repository, which needs a newer kernel than the
+    one you keep. `zfs-utils` is in the list because `zfs-linux` needs the `zfs-utils` of its own OpenZFS version.
 
-!!! note
+!!! warning "Partial upgrade"
     Keeping the kernel while the rest of the system is updated is a partial upgrade, which Arch Linux does not
     support. Holding back only the kernel and its modules usually works, because few packages depend on a kernel
     version, but it is at your own risk. Do the full upgrade as soon as the package is built.
@@ -53,8 +53,9 @@ sudo pacman -Syu
 
 That updates the kernel, its headers and `zfs-linux` in one transaction. Reboot into the new kernel afterwards.
 
-To learn when that is possible without watching the dashboard, alert on the metric `arch_repo_kernel_up_to_date`; see
-[Monitoring and alerts](monitoring.md).
+!!! tip "Get notified"
+    To learn when that is possible without watching the dashboard, alert on the metric `arch_repo_kernel_up_to_date`; see
+    [Monitoring and alerts](monitoring.md).
 
 ## Do not use IgnorePkg
 

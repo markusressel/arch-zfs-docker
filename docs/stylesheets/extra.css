@@ -1,0 +1,260 @@
+/*
+ * The look of the web UI (web/src/plugins/vuetify.ts) for the documentation: GitHub's palettes, the blue of the icon
+ * as accent, Roboto as in the UI. zensical.toml sets primary and accent to "custom", so these variables apply.
+ */
+
+:root {
+  --azb-arch-blue: #1793d1;
+}
+
+/* Light, as the LIGHT theme of the UI */
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #ffffff;
+  --md-default-bg-color--light: #f6f8fae6;
+  --md-primary-fg-color: #0969da;
+  --md-primary-fg-color--light: #218bff;
+  --md-primary-fg-color--dark: #0550ae;
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: #0550ae;
+  --md-accent-fg-color--transparent: #0969da1a;
+  --md-typeset-a-color: #0969da;
+  --md-code-bg-color: #f6f8fa;
+  --md-code-fg-color: #1f2328;
+  --md-typeset-table-color: #d1d9e0;
+  --md-footer-bg-color: #f6f8fa;
+  --md-footer-bg-color--dark: #eaeef2;
+  --md-footer-fg-color: #1f2328;
+  --md-footer-fg-color--light: #59636e;
+  --md-footer-fg-color--lighter: #818b98;
+  --azb-surface: #f6f8fa;
+  --azb-border: #d1d9e0;
+  --azb-muted: #59636e;
+  --azb-note: #0969da;
+  --azb-tip: #1a7f37;
+  --azb-warning: #9a6700;
+  --azb-danger: #cf222e;
+  --azb-important: #8250df;
+}
+
+/* Dark, as the DARK theme of the UI */
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #0d1117;
+  --md-default-bg-color--light: #161b22e6;
+  --md-default-bg-color--lighter: #161b22;
+  --md-default-bg-color--lightest: #21262d;
+  --md-default-fg-color: #f0f6fc;
+  --md-default-fg-color--light: #c9d1d9;
+  --md-default-fg-color--lighter: #8b949e;
+  --md-default-fg-color--lightest: #30363d;
+  --md-primary-fg-color: #58a6ff;
+  --md-primary-fg-color--light: #79c0ff;
+  --md-primary-fg-color--dark: #1f6feb;
+  --md-primary-bg-color: #0d1117;
+  --md-accent-fg-color: #79c0ff;
+  --md-accent-fg-color--transparent: #58a6ff1a;
+  --md-typeset-a-color: #58a6ff;
+  --md-typeset-color: #e6edf3;
+  --md-code-bg-color: #161b22;
+  --md-code-fg-color: #e6edf3;
+  --md-typeset-table-color: #30363d;
+  --md-footer-bg-color: #161b22;
+  --md-footer-bg-color--dark: #0d1117;
+  --md-footer-fg-color: #f0f6fc;
+  --md-footer-fg-color--light: #8b949e;
+  --md-footer-fg-color--lighter: #6e7681;
+  --azb-surface: #161b22;
+  --azb-border: #30363d;
+  --azb-muted: #8b949e;
+  --azb-note: #58a6ff;
+  --azb-tip: #3fb950;
+  --azb-warning: #d29922;
+  --azb-danger: #f85149;
+  --azb-important: #a371f7;
+}
+
+/* Mermaid diagrams in the same colors */
+[data-md-color-scheme] {
+  --md-mermaid-font-family: var(--md-text-font-family), sans-serif;
+  --md-mermaid-node-bg-color: var(--md-accent-fg-color--transparent);
+  --md-mermaid-node-fg-color: var(--md-primary-fg-color);
+  --md-mermaid-edge-color: var(--azb-muted);
+  --md-mermaid-label-bg-color: var(--md-default-bg-color);
+  --md-mermaid-label-fg-color: var(--md-default-fg-color);
+}
+
+/* Header: the surface color of the UI, with a strip in the blue of the icon */
+.md-header {
+  background-color: var(--md-default-bg-color--light);
+  border-bottom: 1px solid var(--azb-border);
+}
+
+.md-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--azb-arch-blue), var(--md-primary-fg-color) 40%, transparent);
+}
+
+.md-header__button.md-logo img {
+  height: 1.6rem;
+  width: auto;
+}
+
+/* Headings: a short accent line under the title of each page, a marker before each section */
+.md-typeset h1 {
+  font-weight: 700;
+  padding-bottom: 0.4em;
+  background: linear-gradient(90deg, var(--azb-arch-blue), var(--md-primary-fg-color)) left bottom / 3rem 3px no-repeat;
+}
+
+.md-typeset h2 {
+  font-weight: 600;
+  padding-left: 0.6em;
+  border-left: 3px solid var(--md-primary-fg-color);
+}
+
+/* Navigation: the current page as a tinted pill, as the tabs of the UI */
+.md-nav__link--active {
+  color: var(--md-primary-fg-color);
+  font-weight: 600;
+}
+
+/* Code: the surface of the UI with its border */
+.md-typeset pre > code {
+  border: 1px solid var(--azb-border);
+  border-radius: 0.4rem;
+}
+
+.md-typeset :not(pre) > code {
+  border: 1px solid var(--azb-border);
+  border-radius: 0.3rem;
+}
+
+/* Tables: rounded with a header in the surface color */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--azb-border);
+  border-radius: 0.5rem;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: var(--azb-surface);
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset table:not([class]) tr:hover {
+  background-color: var(--md-accent-fg-color--transparent);
+  box-shadow: none;
+}
+
+/* Admonitions: GitHub's alerts, a colored bar on the left on a tint of the same color */
+.md-typeset .admonition,
+.md-typeset details {
+  --azb-alert: var(--azb-note);
+  border: 1px solid color-mix(in srgb, var(--azb-alert) 35%, transparent);
+  border-left: 4px solid var(--azb-alert);
+  background-color: color-mix(in srgb, var(--azb-alert) 8%, transparent);
+  box-shadow: none;
+}
+
+.md-typeset .admonition > .admonition-title,
+.md-typeset details > summary {
+  color: var(--azb-alert);
+  background-color: transparent;
+  font-weight: 700;
+}
+
+.md-typeset .admonition > .admonition-title::before,
+.md-typeset details > summary::before {
+  background-color: var(--azb-alert);
+}
+
+.md-typeset :is(.admonition, details):is(.tip, .hint, .success, .check, .done, .example) {
+  --azb-alert: var(--azb-tip);
+}
+
+.md-typeset :is(.admonition, details):is(.warning, .caution, .attention, .question, .help, .faq) {
+  --azb-alert: var(--azb-warning);
+}
+
+.md-typeset :is(.admonition, details):is(.danger, .error, .failure, .fail, .missing, .bug) {
+  --azb-alert: var(--azb-danger);
+}
+
+.md-typeset :is(.admonition, details):is(.important, .abstract, .summary, .tldr, .quote, .cite) {
+  --azb-alert: var(--azb-important);
+}
+
+/* Buttons on the home page */
+.md-typeset .md-button {
+  border-radius: 0.4rem;
+  border-width: 1px;
+}
+
+.md-typeset .md-button--primary {
+  background-color: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}
+
+/* Home page: the animated icon next to the introduction */
+.md-typeset .hero {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.md-typeset .hero > p:first-child {
+  flex: none;
+  margin: 0;
+}
+
+.md-typeset .hero img {
+  width: 7rem;
+  height: 7rem;
+}
+
+.md-typeset .hero p {
+  margin: 0 0 0.8em;
+}
+
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .hero {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* Syntax highlighting with GitHub's colors (Primer), as code on GitHub */
+[data-md-color-scheme="default"] {
+  --md-code-hl-keyword-color: #cf222e;
+  --md-code-hl-string-color: #0a3069;
+  --md-code-hl-comment-color: #59636e;
+  --md-code-hl-function-color: #8250df;
+  --md-code-hl-constant-color: #0550ae;
+  --md-code-hl-number-color: #0550ae;
+  --md-code-hl-variable-color: #953800;
+  --md-code-hl-special-color: #116329;
+  --md-code-hl-operator-color: #cf222e;
+  --md-code-hl-punctuation-color: #1f2328;
+  --md-code-hl-name-color: #1f2328;
+  --md-code-hl-generic-color: #59636e;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-code-hl-keyword-color: #ff7b72;
+  --md-code-hl-string-color: #a5d6ff;
+  --md-code-hl-comment-color: #8b949e;
+  --md-code-hl-function-color: #d2a8ff;
+  --md-code-hl-constant-color: #79c0ff;
+  --md-code-hl-number-color: #79c0ff;
+  --md-code-hl-variable-color: #ffa657;
+  --md-code-hl-special-color: #7ee787;
+  --md-code-hl-operator-color: #ff7b72;
+  --md-code-hl-punctuation-color: #c9d1d9;
+  --md-code-hl-name-color: #e6edf3;
+  --md-code-hl-generic-color: #8b949e;
+}

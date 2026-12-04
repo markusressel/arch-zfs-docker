@@ -1,12 +1,23 @@
 # arch-zfs-builder
 
+<div class="hero" markdown>
+
+![](assets/icon.svg)
+
+<div markdown>
+
 arch-zfs-builder builds `zfs-linux` and `zfs-utils` packages for the Arch Linux kernels and serves them as a pacman
 repository. It runs in a Kubernetes cluster, or on a single machine with Docker. A web UI shows which kernels have
 packages, which builds ran and why one failed.
 
-![The dashboard: the kernels of Arch Linux next to the packages of the repository, and the package catalog](screenshots/dashboard.png)
+[Get started](getting-started/kubernetes.md){ .md-button .md-button--primary }
+[Try the demo](https://markusressel.github.io/arch-zfs-builder/demo/){ .md-button }
 
-Try the [demo](https://markusressel.github.io/arch-zfs-builder/demo/): the web UI with made-up data, in the browser.
+</div>
+
+</div>
+
+![The dashboard: the kernels of Arch Linux next to the packages of the repository, and the package catalog](screenshots/dashboard.png)
 
 ## Why
 

@@ -3,15 +3,24 @@
 The server runs as a Deployment. It starts each build as a Job in its own namespace, and both share one volume
 mounted at `/repo`:
 
-```text
-pacman, browser ──> Ingress ──> Service ──> arch-repo-server ──(starts)──> Job zfs-build-<id>
-                                                   │                              │
-                                                   └──────── PVC arch-repo-data ──┘
-                                                       /repo/zfslocal/x86_64   packages and database
-                                                       /repo/cache/            pacman packages, sources
-                                                       /repo/logs/             build logs
-                                                       /repo/compat.json       learned incompatibilities
+```mermaid
+flowchart LR
+  clients(["pacman,<br>browser"]) --> ingress
+  subgraph ns ["namespace arch-repo"]
+    ingress["Ingress,<br>Service"] --> server["arch-repo-server<br>Deployment"]
+    server -- starts --> job["zfs-build-&lt;id&gt;<br>Job"]
+    server --- pvc[("arch-repo-data<br>PVC at /repo")]
+    job --- pvc
+  end
+  style ns fill:transparent,stroke:#8b949e,stroke-dasharray:4 4
 ```
+
+| Path on the volume | Holds |
+|---|---|
+| `/repo/zfslocal/x86_64` | packages and the pacman database |
+| `/repo/cache/` | pacman packages and sources, shared by all builds |
+| `/repo/logs/` | build logs |
+| `/repo/compat.json` | learned incompatibilities of kernel and OpenZFS |
 
 The manifests are in
 [`deploy/k8s/`](https://github.com/markusressel/arch-zfs-builder/tree/main/deploy/k8s).
@@ -58,8 +67,9 @@ The manifests are in
     kubectl apply -f deploy/k8s/ingress.yaml
     ```
 
-    The live build logs are Server-Sent Events. ingress-nginx and Traefik pass them through with their default
-    settings; a proxy that buffers responses delivers a log only when the build has ended.
+    !!! note "Live logs through a proxy"
+        The live build logs are Server-Sent Events. ingress-nginx and Traefik pass them through with their default
+        settings; a proxy that buffers responses delivers a log only when the build has ended.
 
 6. Open the domain in a browser and press **Check Now** on the dashboard. The server compares the kernels and starts
    a build for each kernel without packages. Click a running build to follow its log.
@@ -74,7 +84,8 @@ set `BUILD_NODE` to the node's `kubernetes.io/hostname`:
   value: "build-node-1"
 ```
 
-The Settings page of the web UI changes it at runtime, until the next restart.
+!!! info
+    The Settings page of the web UI changes it at runtime, until the next restart.
 
 ## Updates
 
@@ -85,7 +96,8 @@ The image `ghcr.io/markusressel/arch-zfs-builder:latest` is published on every p
 kubectl rollout restart -n arch-repo deploy/arch-repo-server
 ```
 
-Build Jobs copy the builder from the image of the server's pod, so they always run the same version as the server.
+!!! info
+    Build Jobs copy the builder from the image of the server's pod, so they always run the same version as the server.
 
 ## Metrics
 

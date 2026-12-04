@@ -23,8 +23,10 @@ variable. `arch-repo-server -h` lists the flags.
 
 ## Settings in the web UI
 
-The Settings page changes the check interval and the build node while the server runs. The values last until the
-server restarts; for good, set the variables above.
+The Settings page changes the check interval and the build node while the server runs.
+
+!!! info "Until the next restart"
+    The values of the Settings page are not stored. To keep them, set the variables above.
 
 ## The repository directory
 
