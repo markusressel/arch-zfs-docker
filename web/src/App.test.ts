@@ -375,6 +375,22 @@ describe('App', () => {
     wrapper.unmount()
   })
 
+  it('filters by clicking a legend entry, as in Grafana', async () => {
+    const wrapper = await mountApp('#/analytics')
+    await flushPromises()
+    const failedEntry = () => wrapper.findAll('.legend button').find((b) => b.text() === 'Failed')!
+
+    await failedEntry().trigger('click')
+    await flushPromises()
+    expect(window.location.hash).toContain('status=Failed')
+    expect(failedEntry().attributes('aria-pressed')).toBe('true')
+
+    await failedEntry().trigger('click')
+    await flushPromises()
+    expect(window.location.hash).not.toContain('status=')
+    wrapper.unmount()
+  })
+
   it('filters analytics by clicking and links back to logs and builds', async () => {
     const original = responses['/api/builds']
     responses['/api/builds'] = [
