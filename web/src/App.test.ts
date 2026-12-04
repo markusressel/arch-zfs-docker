@@ -496,9 +496,43 @@ describe('App', () => {
     const wrapper = await mountApp('#/settings')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Dynamic Service Settings')
+    expect(wrapper.text()).toContain('Service Settings')
+    expect(wrapper.text()).toContain('Set by the environment')
+    expect(wrapper.text()).not.toContain('Save Settings')
     expect(wrapper.text()).toContain('Date & time format')
     expect(wrapper.text()).not.toContain('Upstream Sync')
+    wrapper.unmount()
+  })
+
+  it('saves a setting as soon as it changes, without a save button', async () => {
+    const posts: unknown[] = []
+    const base = globalThis.fetch as (path: string, init?: RequestInit) => Promise<unknown>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (path: string, init?: RequestInit) => {
+        if (path === '/api/settings' && init?.method === 'POST') {
+          const body = JSON.parse(String(init.body))
+          posts.push(body)
+          return { ok: true, status: 200, json: async () => ({ ...(responses['/api/settings'] as object), ...body }), text: async () => '' }
+        }
+        return base(path, init)
+      }),
+    )
+    const wrapper = await mountApp('#/settings')
+    await flushPromises()
+
+    const input = wrapper.find('#setting-build-node')
+    await input.setValue(' frittenbude ')
+    expect(posts).toHaveLength(0) // not while typing
+    await input.trigger('blur')
+    await flushPromises()
+    expect(posts).toEqual([expect.objectContaining({ buildNode: 'frittenbude' })])
+    expect(wrapper.text()).toContain('Saved')
+
+    // Leaving the field again without a change saves nothing.
+    await input.trigger('blur')
+    await flushPromises()
+    expect(posts).toHaveLength(1)
     wrapper.unmount()
   })
 
