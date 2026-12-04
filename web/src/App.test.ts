@@ -314,7 +314,8 @@ describe('App', () => {
       },
     }
     try {
-      const wrapper = await mountApp()
+      // Removing works on single files, in the Files view of the catalog.
+      const wrapper = await mountApp('#/?view=files')
       await flushPromises()
 
       await wrapper

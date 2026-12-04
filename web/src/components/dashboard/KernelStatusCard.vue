@@ -5,7 +5,8 @@ import { useDateFormat } from '../../composables/useDateFormat'
 import { useDialogs } from '../../composables/useDialogs'
 import { useSettings } from '../../composables/useSettings'
 import { useUpstream } from '../../composables/useUpstream'
-import { describeInterval } from '../../utils/format'
+import { useNow } from '../../composables/useNow'
+import { describeInterval, formatAgo } from '../../utils/format'
 import { activeBuild } from '../../utils/jobs'
 import AppButton from '../ui/AppButton.vue'
 import AppCard from '../ui/AppCard.vue'
@@ -19,10 +20,9 @@ const { alert } = useDialogs()
 
 const checking = ref(false)
 
-const lastChecked = computed(() => {
-  const newest = variants.value.reduce((max, v) => (v.checkedAt > max ? v.checkedAt : max), '')
-  return newest ? `Last checked ${dates.dateTime(newest)}` : 'Waiting for first upstream check...'
-})
+const now = useNow()
+// How long ago first, the exact time after it.
+const lastChecked = computed(() => variants.value.reduce((max, v) => (v.checkedAt > max ? v.checkedAt : max), ''))
 
 const activeJob = (variant: string) => activeBuild(builds.value, variant)
 
@@ -41,7 +41,13 @@ async function onCheckNow() {
 
 <template>
   <AppCard title="Upstream Sync">
-    <template #subtitle>{{ lastChecked }}</template>
+    <template #subtitle>
+      <template v-if="lastChecked">
+        Last checked {{ formatAgo(lastChecked, now) }}
+        <span class="muted exact">· {{ dates.dateTime(lastChecked) }}</span>
+      </template>
+      <template v-else>Waiting for first upstream check...</template>
+    </template>
     <template #actions>
       <AppButton size="small" :disabled="checking" @click="onCheckNow">{{ checking ? 'Checking...' : 'Check Now' }}</AppButton>
     </template>
@@ -59,6 +65,10 @@ async function onCheckNow() {
 </template>
 
 <style scoped>
+.exact {
+  font-size: 0.85em;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
