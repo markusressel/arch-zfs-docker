@@ -17,7 +17,9 @@ import { isActive, isRemoval } from '../../utils/jobs'
 import { filterPackages, findBuildForPackage, removalImpact, type RemovalImpact } from '../../utils/packages'
 import AppButton from '../ui/AppButton.vue'
 import AppCard from '../ui/AppCard.vue'
+import SegmentedControl, { type Segment } from '../ui/SegmentedControl.vue'
 import SortHeader from '../ui/SortHeader.vue'
+import GroupedCatalog from './GroupedCatalog.vue'
 
 // zfs-utils and its debug symbols: the zpool and zfs commands, the same for every kernel.
 const USERSPACE_HINT =
@@ -74,6 +76,17 @@ const search = computed({
 })
 
 const filtered = computed(() => filterPackages(packages.value, search.value))
+
+// Grouped as clients install them (the default), or every file on its own. In the URL, so a link keeps the view.
+type View = 'grouped' | 'files'
+const viewOptions: Segment<View>[] = [
+  { value: 'grouped', label: 'Grouped' },
+  { value: 'files', label: 'Files' },
+]
+const view = computed<View>({
+  get: () => (route.query.view === 'files' ? 'files' : 'grouped'),
+  set: (v) => router.replace({ query: { ...route.query, view: v === 'files' ? 'files' : undefined } }),
+})
 // The default order is the server's (newest builds first).
 const { sort, sorted, toggle, reset, isDefault } = useTableSort('packages', filtered, {
   package: (p) => p.packageName,
@@ -94,12 +107,23 @@ const summary = computed(() => {
     <template #subtitle>{{ summary }}</template>
     <template #actions>
       <v-text-field v-model="search" :prepend-inner-icon="mdiMagnify" placeholder="Filter packages..." class="search" clearable />
-      <AppButton size="small" :disabled="isDefault" title="Back to the default order" @click="reset">Default order</AppButton>
+      <AppButton v-if="view === 'files'" size="small" :disabled="isDefault" title="Back to the default order" @click="reset">Default order</AppButton>
       <AppButton size="small" @click="refresh">Refresh</AppButton>
       <AppButton size="small" :to="{ name: 'install' }">How to install</AppButton>
     </template>
 
-    <v-table class="data-table">
+    <div class="view-bar">
+      <SegmentedControl v-model="view" :options="viewOptions" label="View" />
+    </div>
+    <p v-if="view === 'grouped' && packages.length === 0" class="muted empty-note">No packages published yet.</p>
+    <GroupedCatalog
+      v-if="view === 'grouped' && packages.length"
+      :packages="packages"
+      :matching="search ? filtered : undefined"
+      :upstream="variants"
+      :builds="builds"
+    />
+    <v-table v-else-if="view === 'files' || packages.length === 0" class="data-table">
       <thead>
         <tr>
           <SortHeader label="Package" column="package" :sort="sort" @toggle="toggle" />
@@ -162,6 +186,15 @@ const summary = computed(() => {
 </template>
 
 <style scoped>
+.view-bar {
+  margin-bottom: 16px;
+}
+
+.empty-note {
+  text-align: center;
+  padding: 16px;
+}
+
 /* Userspace packages sit in the same sorted list as the kernel modules, set apart by a tint, an edge and a tag. */
 .userspace > td {
   background: rgba(var(--v-theme-on-surface), 0.03);

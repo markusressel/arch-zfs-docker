@@ -13,10 +13,10 @@ export function filterPackages(packages: PackageInfo[], term: string): PackageIn
 }
 
 /** Kernel version as it appears in package file names (all separators are dots). */
-const dotted = (v: string) => v.trim().replace(/-/g, '.')
+export const dotted = (v: string) => v.trim().replace(/-/g, '.')
 
 /** "lts" / "" for kernel module packages, null for kernel independent ones (zfs-utils). */
-function packageVariant(packageName: string): string | null {
+export function packageVariant(packageName: string): string | null {
   if (packageName === 'zfs-linux' || packageName === 'zfs-linux-headers') return ''
   if (packageName === 'zfs-linux-lts' || packageName === 'zfs-linux-lts-headers') return 'lts'
   return null
