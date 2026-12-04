@@ -13,6 +13,8 @@ repo_name = "markusressel/arch-zfs-builder"
 edit_uri = "edit/main/docs/"
 docs_dir = "docs"
 site_dir = "site"
+# The colors of the web UI, see the comment at the top of the file.
+extra_css = ["stylesheets/extra.css"]
 
 nav = [
   { "Home" = "index.md" },
@@ -45,6 +47,8 @@ language = "en"
 # The icon without its animation: a turning gear in the header would draw the eye from the text.
 logo = "assets/icon-static.svg"
 favicon = "assets/icon-static.svg"
+# The font of the web UI.
+font.text = "Roboto"
 features = [
   "content.action.edit",
   "content.code.copy",
@@ -60,17 +64,23 @@ features = [
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme)"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun-moon"
 toggle.name = "Switch to light mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"

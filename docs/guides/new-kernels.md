@@ -49,11 +49,12 @@ The build form on the Builds page has the checkbox **Build even if OpenZFS does 
 passes `--enable-linux-experimental` to `configure`, which skips the version check. The module may build, and it may
 not work: OpenZFS has not tested it with that kernel.
 
-!!! warning
+!!! warning "Every client installs it"
     A package built this way is installed by every client on its next `pacman -Syu`. Use it only on a repository whose
     clients can deal with a broken ZFS module, for example a test machine that does not boot from ZFS.
 
-The server never sets this option for automatic builds.
+!!! info
+    The server never sets this option for automatic builds.
 
 ## Older kernels and other OpenZFS versions
 

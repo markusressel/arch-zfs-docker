@@ -16,9 +16,10 @@ category with the first error line of the log, and the build list shows the cate
 
 The border between `environment` and the other two is the line `==> 2/2: Building zfs-linux from AUR...` in the log.
 
-`kernel` failures are expected for a new kernel that OpenZFS does not support yet; see
-[New kernels and OpenZFS support](new-kernels.md). The other two are problems of the builder or its surroundings, and
-they repeat at every check until someone fixes them.
+!!! info "Which failures need you"
+    `kernel` failures are expected for a new kernel that OpenZFS does not support yet; see
+    [New kernels and OpenZFS support](new-kernels.md). The other two are problems of the builder or its surroundings, and
+    they repeat at every check until someone fixes them.
 
 ## Example: a partial upgrade in the build container
 
@@ -33,8 +34,9 @@ The builder synced the package database and then installed single packages with 
 Arch Linux moved to openssl 4, pacman upgraded only openssl, which the older pacman and sudo of the
 `archlinux:base-devel` image could not use. The builder now runs `pacman -Su` with the packages it needs.
 
-Nobody noticed for nine days because nothing alerted on failed builds. [Monitoring and alerts](monitoring.md) shows
-how to get a message after the second failure.
+!!! tip "Alert on failed builds"
+    Nobody noticed for nine days because nothing alerted on failed builds. [Monitoring and alerts](monitoring.md) shows
+    how to get a message after the second failure.
 
 ## Retries
 

@@ -4,7 +4,8 @@ Without signatures, pacman installs whatever the server delivers, with root righ
 repository volume, or answer in place of the server, can hand every client a package of their own. With a signing
 key, the build jobs sign each package and the database, and clients accept only what carries a valid signature.
 
-Signing needs the Kubernetes runner. The Docker runner builds unsigned packages.
+!!! info "Kubernetes only"
+    Signing needs the Kubernetes runner. The Docker runner builds unsigned packages.
 
 ## How the key is used
 
@@ -43,7 +44,8 @@ their own. Two settings close this:
     kubectl label namespace arch-repo pod-security.kubernetes.io/enforce=baseline
     ```
 
-Neither protects against the AUR: a package that is malicious at its source is built and signed like any other.
+!!! warning "The AUR stays trusted"
+    Neither protects against the AUR: a package that is malicious at its source is built and signed like any other.
 
 ## Set it up
 
@@ -86,7 +88,7 @@ Neither protects against the AUR: a package that is malicious at its source is b
 
 6. On each client, trust the key and require signatures, see [Set up a client](../getting-started/clients.md#signed-packages).
 
-!!! warning
+!!! danger "Verify the fingerprint"
     The Install page, the key file and its fingerprint all come from the server. Someone who can change the volume
     or answer in place of the server can show their own key there. Compare the fingerprint with the one you noted
     when you created the key (`gpg --show-keys zfslocal.asc` shows it) before a client trusts it.
@@ -94,5 +96,8 @@ Neither protects against the AUR: a package that is malicious at its source is b
 ## Key rotation
 
 Create a new key and Secret as in step 1, point `SIGNING_SECRET` at it, rebuild as in step 4, then exchange the key on
-the clients. A key that leaked has to be removed from the clients (`pacman-key --delete <fingerprint>`), otherwise
-they keep trusting it.
+the clients.
+
+!!! danger "A leaked key"
+    A key that leaked has to be removed from the clients (`pacman-key --delete <fingerprint>`), otherwise
+    they keep trusting it.

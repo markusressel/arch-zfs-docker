@@ -15,7 +15,8 @@ SigLevel = Optional TrustAll
 Server = https://zfs.example.com/$repo/$arch
 ```
 
-`zfslocal` is the default of `REPO_NAME`; use the name your server is configured with.
+!!! info "Repository name"
+    `zfslocal` is the default of `REPO_NAME`; use the name your server is configured with.
 
 !!! warning
     `SigLevel = Optional TrustAll` makes pacman accept unsigned packages. pacman installs whatever the server
@@ -33,8 +34,9 @@ sudo pacman-key --add zfslocal.asc
 sudo pacman-key --lsign-key <fingerprint>
 ```
 
-Compare the fingerprint with your own record of the key first: the key file comes from the same server as the
-packages.
+!!! warning "Check the fingerprint"
+    Compare the fingerprint with your own record of the key first: the key file comes from the same server as the
+    packages.
 
 ```ini
 [zfslocal]
@@ -58,8 +60,9 @@ For `linux-lts`:
 sudo pacman -Syu zfs-linux-lts zfs-utils
 ```
 
-`-Syu` updates the whole system together with the new packages. `pacman -Sy` followed by installing single packages
-is a partial upgrade, which Arch Linux does not support.
+!!! warning "No partial upgrades"
+    `-Syu` updates the whole system together with the new packages. `pacman -Sy` followed by installing single packages
+    is a partial upgrade, which Arch Linux does not support.
 
 ## Updates
 
@@ -67,6 +70,7 @@ From now on a normal `sudo pacman -Syu` updates the kernel and `zfs-linux` toget
 repository has a `zfs-linux` for the newest Arch kernel. The server notices a new kernel at its next check (every
 6 hours by default), and the build takes a few minutes more.
 
-In between, or for longer when OpenZFS does not support the new kernel yet, `pacman -Syu` stops with an error about
-the `linux=...` dependency of `zfs-linux` and changes nothing. [Updating while ZFS is held back](../guides/held-back-updates.md)
-explains what to do then.
+!!! info "When the kernel is ahead of ZFS"
+    In between, or for longer when OpenZFS does not support the new kernel yet, `pacman -Syu` stops with an error about
+    the `linux=...` dependency of `zfs-linux` and changes nothing. [Updating while ZFS is held back](../guides/held-back-updates.md)
+    explains what to do then.
