@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lineKind, logFileName, logText, makeMatcher, search, sectionOf, sectionStarts, segments, visibleLines } from './logView'
+import { foldableSections, lineKind, logFileName, logText, makeMatcher, search, sectionOf, sectionStarts, segments, visibleLines } from './logView'
 
 describe('lineKind', () => {
   it('classifies the lines of a build log', () => {
@@ -26,6 +26,12 @@ describe('sections', () => {
 
   it('starts a section at each "==> " line but not at warnings and errors', () => {
     expect(sectionStarts(lines)).toEqual([1, 5])
+  })
+
+  it('folds only sections with content', () => {
+    const log = ['==> Making package', 'make', '==> Initcpio image generation successful', '==> Blank', '   ', '==> Last']
+    expect(foldableSections(log, sectionStarts(log))).toEqual(new Set([0]))
+    expect(foldableSections(lines, sectionStarts(lines))).toEqual(new Set([1, 5]))
   })
 
   it('finds the section of a line', () => {

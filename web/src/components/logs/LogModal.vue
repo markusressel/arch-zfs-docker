@@ -15,7 +15,7 @@ import { computed, onBeforeUnmount, onMounted, ref, toRef, watch } from 'vue'
 import { useBuilds } from '../../composables/useBuilds'
 import { useClipboard } from '../../composables/useClipboard'
 import { useLogStream } from '../../composables/useLogStream'
-import { logFileName, logText, makeMatcher, search, sectionOf, sectionStarts } from '../../utils/logView'
+import { foldableSections, logFileName, logText, makeMatcher, search, sectionOf, sectionStarts } from '../../utils/logView'
 import AppButton from '../ui/AppButton.vue'
 import AppModal from '../ui/AppModal.vue'
 import LogJobDetails from './LogJobDetails.vue'
@@ -33,13 +33,14 @@ const showJump = computed(() => terminal.value?.following === false)
 
 // Sections and folding
 const starts = computed(() => sectionStarts(lines.value))
+const foldable = computed(() => foldableSections(lines.value, starts.value))
 const collapsed = ref<Set<number>>(new Set())
 function toggle(start: number) {
   const next = new Set(collapsed.value)
   if (!next.delete(start)) next.add(start)
   collapsed.value = next
 }
-const collapseAll = () => (collapsed.value = new Set(starts.value))
+const collapseAll = () => (collapsed.value = new Set(foldable.value))
 const expandAll = () => (collapsed.value = new Set())
 
 // Search
@@ -155,13 +156,13 @@ function download() {
       <v-btn :icon="mdiChevronUp" size="small" variant="text" :disabled="!result.hits.length" title="Previous match (Shift+Enter)" aria-label="Previous match" @click="step(-1)" />
       <v-btn :icon="mdiChevronDown" size="small" variant="text" :disabled="!result.hits.length" title="Next match (Enter)" aria-label="Next match" @click="step(1)" />
       <v-spacer />
-      <v-btn :icon="mdiUnfoldLessHorizontal" size="small" variant="text" :disabled="!starts.length" title="Collapse all sections" aria-label="Collapse all sections" @click="collapseAll" />
+      <v-btn :icon="mdiUnfoldLessHorizontal" size="small" variant="text" :disabled="!foldable.size" title="Collapse all sections" aria-label="Collapse all sections" @click="collapseAll" />
       <v-btn :icon="mdiUnfoldMoreHorizontal" size="small" variant="text" :disabled="!collapsed.size" title="Expand all sections" aria-label="Expand all sections" @click="expandAll" />
       <v-btn :icon="copied ? mdiCheck : mdiContentCopy" size="small" variant="text" title="Copy the log" aria-label="Copy the log" @click="copy(logText(lines))" />
       <v-btn :icon="mdiDownload" size="small" variant="text" title="Download the log" aria-label="Download the log" @click="download" />
     </div>
 
-    <LogTerminal ref="terminal" :lines="lines" :starts="starts" :collapsed="collapsed" :ranges="result.ranges" :current="current" @toggle="toggle" />
+    <LogTerminal ref="terminal" :lines="lines" :starts="starts" :foldable="foldable" :collapsed="collapsed" :ranges="result.ranges" :current="current" @toggle="toggle" />
   </AppModal>
 </template>
 
