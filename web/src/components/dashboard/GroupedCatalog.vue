@@ -8,6 +8,7 @@ import { groupCatalog, setFiles, utilsFiles, type ModuleSet, type UtilsSet } fro
 import { activeBuild } from '../../utils/jobs'
 import { findBuildForPackage } from '../../utils/packages'
 import AppButton from '../ui/AppButton.vue'
+import { vStickyScrollbar } from '../../directives/stickyScrollbar'
 
 const props = defineProps<{
   packages: PackageInfo[]
@@ -70,7 +71,7 @@ const utilsParts = (u: UtilsSet) => [
         <h3>{{ k.kernelPkg }}</h3>
         <span v-if="k.upstream" class="muted small">Arch Linux ships {{ k.upstream.upstreamKernel }}</span>
       </header>
-      <v-table class="data-table grouped-table">
+      <v-table v-sticky-scrollbar class="data-table grouped-table">
         <colgroup>
           <col class="c-first" />
           <col class="c-second" />
@@ -150,7 +151,7 @@ const utilsParts = (u: UtilsSet) => [
         <h3>zfs-utils</h3>
         <span class="muted small">Userspace tools (zpool, zfs) for every kernel; a client needs the release of its module</span>
       </header>
-      <v-table class="data-table grouped-table">
+      <v-table v-sticky-scrollbar class="data-table grouped-table">
         <colgroup>
           <col class="c-first" />
           <col class="c-second" />

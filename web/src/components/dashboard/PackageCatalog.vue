@@ -20,6 +20,7 @@ import AppCard from '../ui/AppCard.vue'
 import SegmentedControl, { type Segment } from '../ui/SegmentedControl.vue'
 import SortHeader from '../ui/SortHeader.vue'
 import GroupedCatalog from './GroupedCatalog.vue'
+import { vStickyScrollbar } from '../../directives/stickyScrollbar'
 
 // zfs-utils and its debug symbols: the zpool and zfs commands, the same for every kernel.
 const USERSPACE_HINT =
@@ -123,7 +124,7 @@ const summary = computed(() => {
       :upstream="variants"
       :builds="builds"
     />
-    <v-table v-else-if="view === 'files' || packages.length === 0" class="data-table">
+    <v-table v-else-if="view === 'files' || packages.length === 0" v-sticky-scrollbar class="data-table">
       <thead>
         <tr>
           <SortHeader label="Package" column="package" :sort="sort" @toggle="toggle" />

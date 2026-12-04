@@ -13,6 +13,7 @@ import AppButton from '../ui/AppButton.vue'
 import AppCard from '../ui/AppCard.vue'
 import SortHeader from '../ui/SortHeader.vue'
 import BuildRow from './BuildRow.vue'
+import { vStickyScrollbar } from '../../directives/stickyScrollbar'
 
 const { builds, finishedCount, refresh, remove, clearFinished } = useBuilds()
 const { confirm, alert } = useDialogs()
@@ -76,7 +77,7 @@ async function onClearFinished() {
       <AppButton size="small" @click="refresh">Refresh</AppButton>
     </template>
 
-    <v-table class="data-table">
+    <v-table v-sticky-scrollbar class="data-table">
       <thead>
         <tr>
           <SortHeader label="Job Name" column="name" :sort="sort" @toggle="toggle" />
