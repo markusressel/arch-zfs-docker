@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { mdiMagnify } from '@mdi/js'
+import { mdiConsole, mdiMagnify } from '@mdi/js'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { deletePackage } from '../../api/repo'
@@ -18,6 +18,10 @@ import { filterPackages, findBuildForPackage, removalImpact, type RemovalImpact 
 import AppButton from '../ui/AppButton.vue'
 import AppCard from '../ui/AppCard.vue'
 import SortHeader from '../ui/SortHeader.vue'
+
+// zfs-utils and its debug symbols: the zpool and zfs commands, the same for every kernel.
+const USERSPACE_HINT =
+  'Userspace tools (zpool, zfs): they work with every kernel. A client needs the same OpenZFS version as its kernel module, so each version stays while modules of it are in the repository.'
 
 const { packages, refresh } = usePackages()
 const { builds, refresh: refreshBuilds } = useBuilds()
@@ -123,16 +127,20 @@ const summary = computed(() => {
         <tr v-else-if="filtered.length === 0">
           <td colspan="6" class="empty">No packages match "{{ search }}"</td>
         </tr>
-        <tr v-for="p in sorted" :key="p.filename">
+        <tr v-for="p in sorted" :key="p.filename" :class="{ userspace: !p.kernelVersion }">
           <td>
             <strong>{{ p.packageName }}</strong>
+            <span v-if="!p.kernelVersion" class="kind" :title="USERSPACE_HINT">
+              <v-icon :icon="mdiConsole" size="12" />
+              userspace
+            </span>
           </td>
           <td>
             <code>{{ p.version }}</code>
           </td>
           <td class="kernel">
             <template v-if="p.kernelVersion">{{ p.kernelVersion }}</template>
-            <span v-else class="any" title="Userspace tools: they work with every kernel. Clients need the same OpenZFS version as their module.">any</span>
+            <span v-else class="any" :title="USERSPACE_HINT">any</span>
           </td>
           <td>{{ p.sizeHuman }}</td>
           <td class="built">{{ dates.date(p.modTime) }}</td>
@@ -154,6 +162,29 @@ const summary = computed(() => {
 </template>
 
 <style scoped>
+/* Userspace packages sit in the same sorted list as the kernel modules, set apart by a tint, an edge and a tag. */
+.userspace > td {
+  background: rgba(var(--v-theme-on-surface), 0.03);
+}
+
+.userspace > td:first-child {
+  box-shadow: inset 3px 0 0 var(--text-muted);
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 0 6px;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  vertical-align: middle;
+  cursor: help;
+}
+
 .any {
   color: var(--text-muted);
   font-style: italic;
