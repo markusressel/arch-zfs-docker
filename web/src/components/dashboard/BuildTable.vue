@@ -5,11 +5,13 @@ import { useDialogs } from '../../composables/useDialogs'
 import { useLogViewer } from '../../composables/useLogViewer'
 import { usePackages } from '../../composables/usePackages'
 import { useSettings } from '../../composables/useSettings'
+import { useTableSort } from '../../composables/useTableSort'
 import { packagesForJob } from '../../utils/packages'
 import type { JobSummary } from '../../types/api'
 import KubectlDialog from '../dialogs/KubectlDialog.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppCard from '../ui/AppCard.vue'
+import SortHeader from '../ui/SortHeader.vue'
 import BuildRow from './BuildRow.vue'
 
 const { builds, finishedCount, refresh, remove, clearFinished } = useBuilds()
@@ -24,6 +26,16 @@ const showKubectl = computed(() => !settings.value?.runner || settings.value.run
 const packagesKernel = (job: JobSummary) => packagesForJob(job, packages.value)[0]?.kernelVersion
 
 const kubectlJob = ref<JobSummary | null>(null)
+
+// Active jobs first when sorted by status, ascending.
+const statusRank: Record<JobSummary['status'], number> = { Running: 0, Pending: 1, Failed: 2, Succeeded: 3 }
+// The default order is the API's: newest first.
+const { sort, sorted, toggle, reset, isDefault } = useTableSort('builds', builds, {
+  name: (j) => j.name,
+  status: (j) => statusRank[j.status],
+  started: (j) => j.startTime,
+  duration: (j) => j.durationSec || undefined,
+})
 
 async function guarded(action: () => Promise<unknown>, failureTitle: string) {
   try {
@@ -59,6 +71,7 @@ async function onClearFinished() {
 <template>
   <AppCard title="Build Pipeline History">
     <template #actions>
+      <AppButton size="small" :disabled="isDefault" title="Back to the default order, newest first" @click="reset">Default order</AppButton>
       <AppButton size="small" :disabled="finishedCount === 0" @click="onClearFinished">Clear finished</AppButton>
       <AppButton size="small" @click="refresh">Refresh</AppButton>
     </template>
@@ -66,10 +79,10 @@ async function onClearFinished() {
     <v-table class="data-table">
       <thead>
         <tr>
-          <th>Job Name</th>
-          <th>Status</th>
-          <th>Started</th>
-          <th>Duration</th>
+          <SortHeader label="Job Name" column="name" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Status" column="status" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Started" column="started" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Duration" column="duration" :sort="sort" @toggle="toggle" />
           <th>Action</th>
         </tr>
       </thead>
@@ -78,7 +91,7 @@ async function onClearFinished() {
           <td colspan="5" class="empty">No recent build jobs</td>
         </tr>
         <BuildRow
-          v-for="job in builds"
+          v-for="job in sorted"
           :key="job.name"
           :job="job"
           :history="builds"

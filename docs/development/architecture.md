@@ -68,6 +68,9 @@ docs/                    this site (Zensical, zensical.toml)
 - Build logs can be fast. The log view collects chunks per animation frame (`requestAnimationFrame`) and keeps a
   bounded scrollback (`useLogStream`, `utils/logBuffer.ts`).
 - The log view scrolls with new output only while the user is at the bottom (`useStickToBottom`).
+- Tables sort by a column on a click on its header (`SortHeader`, `useTableSort`, `utils/sort.ts`): ascending,
+  descending, then the default order again; "Default order" restores it at once. Versions sort naturally (`7.2.9`
+  before `7.2.10`), missing values last. Each table keeps its sort in `localStorage` (`sort:<table>`).
 - One component per concern in the matching `components/` folder, shared state in `composables/`, logic as pure
   functions in `utils/` with a `*.test.ts` next to them.
 
