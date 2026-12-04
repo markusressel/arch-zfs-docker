@@ -5,7 +5,7 @@ import { useDateFormat } from '../../composables/useDateFormat'
 import { useNow } from '../../composables/useNow'
 import type { JobStatus, JobSummary } from '../../types/api'
 import { formatDuration } from '../../utils/format'
-import { buildTarget, isRemoval } from '../../utils/jobs'
+import { buildRequest, buildTarget, isRemoval } from '../../utils/jobs'
 import StatusPill, { type PillTone } from '../ui/StatusPill.vue'
 
 const props = defineProps<{ jobName: string; job?: JobSummary }>()
@@ -22,6 +22,7 @@ const target = computed(() => {
   if (!j) return ''
   return isRemoval(j) ? `remove ${j.package ?? 'package'}` : buildTarget(j)
 })
+const request = computed(() => (props.job && !isRemoval(props.job) ? buildRequest(props.job) : ''))
 const duration = computed(() => {
   const j = props.job
   if (!j) return ''
@@ -35,6 +36,7 @@ const fields = computed(() => {
   if (!j) return []
   return [
     { label: 'Target', value: target.value },
+    { label: 'Requested', value: request.value !== target.value ? request.value : '' },
     { label: 'Started', value: j.startTime ? dates.dateTime(j.startTime) : '' },
     { label: 'Finished', value: j.endTime ? dates.dateTime(j.endTime) : '' },
     { label: 'Duration', value: duration.value, mono: true },

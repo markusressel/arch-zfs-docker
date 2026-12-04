@@ -23,42 +23,66 @@ type Tracker struct {
 	sources *Sources
 	logsDir string
 
-	// failures caches the classification of failed jobs; their logs do not change anymore.
-	failuresMu sync.Mutex
-	failures   map[string]*k8s.Failure
+	// logInfo caches what the logs of finished build jobs say; their logs do not change anymore.
+	logInfoMu sync.Mutex
+	logInfo   map[string]jobLogInfo
+}
+
+// jobLogInfo is what Annotate reads from the log of a build job.
+type jobLogInfo struct {
+	failure     *k8s.Failure
+	kernel, zfs string
 }
 
 // NewTracker creates a tracker keeping its state in repoDir/compat.json and reading
 // build logs from repoDir/logs.
 func NewTracker(repoDir string) *Tracker {
 	return &Tracker{
-		store:    NewStore(filepath.Join(repoDir, "compat.json")),
-		sources:  NewSources(),
-		logsDir:  filepath.Join(repoDir, "logs"),
-		failures: map[string]*k8s.Failure{},
+		store:   NewStore(filepath.Join(repoDir, "compat.json")),
+		sources: NewSources(),
+		logsDir: filepath.Join(repoDir, "logs"),
+		logInfo: map[string]jobLogInfo{},
 	}
 }
 
-// Annotate sets Failure on the failed build jobs whose log could be classified.
+// Annotate sets the kernel and ZFS version a build job resolved to, and Failure on the failed ones
+// whose log could be classified. The log of a finished job is read once, later calls use the cache;
+// the log of a running job is read until it names both versions.
 func (t *Tracker) Annotate(jobs []k8s.JobSummary) {
-	t.failuresMu.Lock()
-	defer t.failuresMu.Unlock()
+	t.logInfoMu.Lock()
+	defer t.logInfoMu.Unlock()
 	for i, j := range jobs {
-		if j.Status != k8s.StatusFailed || !j.IsBuild() {
+		if !j.IsBuild() || j.Status == k8s.StatusPending {
 			continue
 		}
-		f, ok := t.failures[j.Name]
-		if !ok {
+		finished := j.Status == k8s.StatusFailed || j.Status == k8s.StatusSucceeded
+		info, ok := t.logInfo[j.Name]
+		if !ok || (finished && !info.final(j.Status)) {
 			b, err := os.ReadFile(filepath.Join(t.logsDir, j.Name+".log"))
 			if err != nil {
 				continue // not written yet, or deleted with the job: try again next time
 			}
-			v := Classify(string(b))
-			f = &k8s.Failure{Category: string(v.Category), Reason: v.Reason, Evidence: v.Evidence}
-			t.failures[j.Name] = f
+			text := string(b)
+			info = jobLogInfo{}
+			info.kernel, info.zfs = ParseVersions(text)
+			if j.Status == k8s.StatusFailed {
+				v := Classify(text)
+				info.failure = &k8s.Failure{Category: string(v.Category), Reason: v.Reason, Evidence: v.Evidence}
+			}
+			if finished || (info.kernel != "" && info.zfs != "") {
+				t.logInfo[j.Name] = info
+			}
 		}
-		jobs[i].Failure = f
+		jobs[i].ResolvedKernel = info.kernel
+		jobs[i].ResolvedZfs = info.zfs
+		jobs[i].Failure = info.failure
 	}
+}
+
+// final reports whether the cached info is complete for a job of this status: a job cached while
+// it ran has no classification yet when it failed since.
+func (i jobLogInfo) final(status k8s.JobStatus) bool {
+	return status != k8s.StatusFailed || i.failure != nil
 }
 
 // Observe classifies failed jobs that were not seen before and remembers kernel incompatibilities.

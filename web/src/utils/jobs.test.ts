@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { JobSummary } from '../types/api'
-import { activeBuild, buildTarget, countActiveBuilds, isActive, isBuild, isFinished, isRemoval, lastFailedBuild, matchesVariant, retryRoute, variantLabel } from './jobs'
+import { activeBuild, buildRequest, buildTarget, countActiveBuilds, isActive, isBuild, isFinished, isRemoval, lastFailedBuild, matchesVariant, retryRoute, variantLabel } from './jobs'
 
 const job = (name: string, status: JobSummary['status'], extra: Partial<JobSummary> = {}): JobSummary => ({
   name,
@@ -99,6 +99,12 @@ describe('variants', () => {
     expect(buildTarget(job('a', 'Failed'))).toBe('linux latest')
     expect(buildTarget(job('a', 'Failed', { variant: 'lts', kernelVersion: '6.18.5-1', zfsVersion: '2.4.4' }))).toBe('linux-lts 6.18.5-1, zfs 2.4.4')
     expect(buildTarget(job('a', 'Failed', { unsupportedKernel: true }))).toBe('linux latest, unsupported kernel allowed')
+  })
+
+  it('names the versions from the log, and keeps the request apart', () => {
+    const latest = job('a', 'Succeeded', { variant: 'lts', resolvedKernel: '6.18.5-1', resolvedZfs: '2.4.4' })
+    expect(buildTarget(latest)).toBe('linux-lts 6.18.5-1, zfs 2.4.4')
+    expect(buildRequest(latest)).toBe('linux-lts latest')
   })
 })
 
