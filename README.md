@@ -36,10 +36,12 @@ and has a web UI for the kernels, the builds and their logs.
 * [x] Rebuilds the module when it no longer matches the OpenZFS version of `zfs-utils`
 * [x] Runs builds as Kubernetes Jobs, or as Docker containers on a single machine
 * [x] Web UI
-    * [x] Dashboard with the kernels of Arch Linux next to the packages of the repository
+    * [x] Dashboard with the kernels of Arch Linux next to the packages of the repository, grouped per kernel and
+      OpenZFS release as clients install them
     * [x] Install page with the `pacman.conf` section for each kernel
-    * [x] Builds of any kernel and OpenZFS version, with highlighted, searchable build logs
-    * [x] Analytics: failing kernels, success rates, build durations
+    * [x] Builds of any kernel and OpenZFS version, with highlighted, searchable build logs and a build history
+      that outlives the jobs
+    * [x] Analytics: failing kernels, success rates and their trends, build durations, filterable charts
 * [x] Prometheus metrics
 
 <details>
@@ -55,7 +57,7 @@ and has a web UI for the kernels, the builds and their logs.
 
 **Analytics:** what needs attention, health per kernel, build durations and a filterable list of builds.
 
-![Analytics page](docs/screenshots/analytics.png)
+![Analytics page: health per kernel, the last 30 days with trends, build durations and the list of builds](docs/screenshots/analytics.png)
 
 </details>
 
