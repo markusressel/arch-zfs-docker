@@ -57,23 +57,37 @@ describe('computeAnalytics', () => {
     expect(a.successRate).toBeNull()
     expect(a.medianBuildSec).toBe(0)
     expect(a.recent).toMatchObject({ count: 0, successRate: null })
-    expect(a.failures).toMatchObject({ failingNow: [], days: 0 })
+    expect(a.failingNow).toEqual([])
+    expect(a.trends).toEqual({ successRate: [], failuresPerWeek: [], buildSec: [] })
   })
 
-  it('tells the latest builds apart from the history', () => {
-    const t = (i: number) => new Date(Date.UTC(2026, 10, 1 + Math.floor(i / 20), 12, i % 20)).toISOString()
-    // 30 failures over two days, then 10 successes; newest first
-    const history = Array.from({ length: 40 }, (_, i) => job(`j${i}`, i < 30 ? 'Failed' : 'Succeeded', 300, t(i))).reverse()
-    const a = computeAnalytics(history)
-    expect(a.successRate).toBe(25)
-    expect(a.recent).toEqual({ count: 10, failed: 0, successRate: 100, since: t(0) })
-    expect(a.failures).toEqual({ first: t(0), last: t(29), failingNow: [], busiestDay: { date: t(0), count: 20 }, days: 2 })
+  it('tells the last 30 days apart from the history', () => {
+    const now = Date.UTC(2026, 11, 4)
+    const daysAgo = (d: number) => new Date(now - d * 86_400_000).toISOString()
+    // 20 failures 60 to 41 days ago, then 10 successes in the last 10 days; newest first
+    const history = [
+      ...Array.from({ length: 20 }, (_, i) => job(`f${i}`, 'Failed', 300, daysAgo(60 - i))),
+      ...Array.from({ length: 10 }, (_, i) => job(`s${i}`, 'Succeeded', 300, daysAgo(10 - i))),
+    ].reverse()
+    const a = computeAnalytics(history, now)
+    expect(a.successRate).toBe(33)
+    expect(a.recent).toEqual({ days: 30, count: 10, failed: 0, successRate: 100 })
+    expect(a.failedCount).toBe(20)
+    expect(a.lastFailureAt).toBe(daysAgo(41))
+    expect(a.since).toBe(daysAgo(60))
+    // the rate climbs back once the failures leave the 30 days
+    expect(a.trends.successRate.slice(0, 20)).toEqual(Array(20).fill(0))
+    expect(a.trends.successRate[29]).toBe(100)
+    // 9 weeks from the first build to now; the failures fall into the first three
+    expect(a.trends.failuresPerWeek).toHaveLength(9)
+    expect(a.trends.failuresPerWeek.reduce((x, y) => x + y)).toBe(20)
+    expect(a.trends.failuresPerWeek.slice(3)).toEqual([0, 0, 0, 0, 0, 0])
+    expect(a.trends.buildSec).toEqual(Array(10).fill(300))
   })
 
   it('names the kernels whose latest build failed', () => {
     const a = computeAnalytics([lts('l2', 'Failed', 30), job('s', 'Succeeded', 600, '2026-01-03T00:00:00Z'), lts('l1', 'Succeeded', 600)])
-    expect(a.failures.failingNow).toEqual(['linux-lts'])
-    expect(a.failures.busiestDay).toBeUndefined()
+    expect(a.failingNow).toEqual(['linux-lts'])
   })
 })
 
