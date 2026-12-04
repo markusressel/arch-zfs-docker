@@ -42,6 +42,9 @@ nav = [
 
 [project.theme]
 language = "en"
+# The icon without its animation: a turning gear in the header would draw the eye from the text.
+logo = "assets/icon-static.svg"
+favicon = "assets/icon-static.svg"
 features = [
   "content.action.edit",
   "content.code.copy",
