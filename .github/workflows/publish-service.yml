@@ -6,6 +6,12 @@ on:
     tags: [ 'v*.*.*' ]
   workflow_dispatch:
 
+# One publish per branch or tag at a time. A newer push cancels the run still going, so an older
+# commit can no longer finish last and overwrite the "latest" tag of a newer one.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
