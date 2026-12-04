@@ -54,6 +54,18 @@ describe('build <-> package matching', () => {
     expect(findBuildForPackage(p, [job('x', { zfsVersion: '2.3.9' })])).toBeUndefined()
   })
 
+  it('finds the job that built a kernel independent package by its OpenZFS version and time', () => {
+    const utils = { ...pkg('zfs-utils', undefined, '2.4.5'), modTime: '2026-12-04T10:01:00Z' }
+    const ran = { startTime: '2026-12-04T10:00:00Z', endTime: '2026-12-04T10:04:00Z' }
+    const jobs = [
+      job('later', { ...ran, startTime: '2026-12-04T16:00:00Z', endTime: '2026-12-04T16:04:00Z', resolvedZfs: '2.4.5' }),
+      job('other-zfs', { ...ran, resolvedZfs: '2.4.4' }),
+      job('maker', { ...ran, resolvedZfs: '2.4.5' }),
+    ]
+    expect(findBuildForPackage(utils, jobs)?.name).toBe('maker')
+    expect(packagesForJob(jobs[2], [utils])).toEqual([])
+  })
+
   it('lists the packages a job produced', () => {
     const list = [pkg('zfs-linux', '7.2.9.arch1.1'), pkg('zfs-linux-headers', '7.2.9.arch1.1'), pkg('zfs-linux', '7.2.8.arch1.2')]
     expect(packagesForJob(job('j'), list)).toHaveLength(2)

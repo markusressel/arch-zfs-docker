@@ -51,6 +51,21 @@ code {
   padding: 0 12px;
 }
 
+/*
+ * A long table scrolls inside its card, at most a screen high below the app bar, with the header row kept in view.
+ * So its horizontal scrollbar is always on screen, not below the last of a hundred rows.
+ */
+.data-table > .v-table__wrapper {
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+}
+
+.data-table > .v-table__wrapper > table > thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 /* Job names and versions stay on one line; a too narrow table scrolls instead. */
 .data-table td code {
   white-space: nowrap;
