@@ -12,6 +12,7 @@ internal/
   builder/               the build job: kernel, build user, makepkg, publishing (see The builder)
   compat/                OpenZFS support: META, AUR and GitHub sources, the log classifier, compat.json
   config/                environment variables and flags
+  history/               the build history, builds.json: finished builds outlive their jobs
   k8s/                   runners: Kubernetes Jobs, Docker containers, a mock; log streaming
   kernel/                kernel version normalization, versions of the Arch Linux Archive
   repo/                  scans the repository directory: packages, sizes, the database

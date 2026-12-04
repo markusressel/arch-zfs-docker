@@ -65,6 +65,8 @@ type JobSummary struct {
 	// has printed them.
 	ResolvedKernel string `json:"resolvedKernel,omitempty"`
 	ResolvedZfs    string `json:"resolvedZfs,omitempty"`
+	// Archived is set on builds whose job is gone; the build history still knows them.
+	Archived bool `json:"archived,omitempty"`
 }
 
 // Failure is the classified cause of a failed job.

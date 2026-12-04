@@ -20,6 +20,7 @@ flowchart LR
 | `/repo/zfslocal/x86_64` | packages and the pacman database |
 | `/repo/cache/` | pacman packages and sources, shared by all builds |
 | `/repo/logs/` | build logs |
+| `/repo/builds.json` | build history: finished builds, also after their job is deleted |
 | `/repo/compat.json` | learned incompatibilities of kernel and OpenZFS |
 
 The manifests are in

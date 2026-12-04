@@ -69,7 +69,7 @@ const toggleVariant = (variant: string) =>
     <DurationHistogram :runs="byStatus" :selected="filter.bucket" @select="(bucket) => (filter = { ...filter, bucket })" />
     <RunsTable :runs="runs" :median-by-variant="medianByVariant" :packages="packages" />
 
-    <p class="muted small">Based on the build jobs currently present in the cluster &mdash; clearing finished jobs also removes them from these statistics.</p>
+    <p class="muted small">Based on every build the server has seen: deleting a finished job keeps it in these statistics, as the build history keeps its record and log.</p>
   </div>
 </template>
 

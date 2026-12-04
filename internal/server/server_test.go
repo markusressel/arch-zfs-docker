@@ -305,8 +305,18 @@ func TestDeleteBuilds(t *testing.T) {
 	srv.ServeHTTP(listW, httptest.NewRequest("GET", "/api/builds", nil))
 	var jobs []k8s.JobSummary
 	json.Unmarshal(listW.Body.Bytes(), &jobs)
-	if len(jobs) != 1 || jobs[0].Status != "Running" {
+	var live []k8s.JobSummary
+	for _, j := range jobs {
+		if !j.Archived {
+			live = append(live, j)
+		}
+	}
+	if len(live) != 1 || live[0].Status != "Running" {
 		t.Fatalf("expected only the running job to remain, got %+v", jobs)
+	}
+	// The deleted builds stay in the build history.
+	if len(jobs) < 2 || !jobs[len(jobs)-1].Archived || jobs[len(jobs)-1].Name != "zfs-repo-builder-scheduled-demo" {
+		t.Fatalf("expected the deleted build in the history, got %+v", jobs)
 	}
 }
 

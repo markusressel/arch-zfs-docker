@@ -36,6 +36,7 @@ The Settings page changes the check interval and the build node while the server
 ├── cache/pacman/      pacman packages, shared by all builds
 ├── cache/sources/     OpenZFS source tarballs
 ├── logs/              one log per build, <job>.log
+├── builds.json        build history, kept after the jobs are deleted
 └── compat.json        kernel and OpenZFS pairs that failed because of the kernel
 ```
 

@@ -53,6 +53,7 @@ const requestTitle = computed(() => (isRemoval(props.job) ? undefined : `Request
   <tr>
     <td>
       <code>{{ job.name }}</code>
+      <span v-if="job.archived" class="archived" title="The job was deleted. The build history keeps the build and its log.">archived</span>
       <div v-if="kernelLabel" class="muted small" :title="requestTitle">{{ kernelLabel }}</div>
       <div v-if="job.unsupportedKernel" class="unsupported small" title="Built with --enable-linux-experimental: OpenZFS does not support this kernel">
         unsupported kernel allowed
@@ -73,14 +74,25 @@ const requestTitle = computed(() => (isRemoval(props.job) ? undefined : `Request
       <div class="actions">
         <AppButton size="small" @click="emit('logs')">Logs</AppButton>
         <PackagesLink :job="job" :kernel="packagesKernel" />
-        <AppButton v-if="showKubectl" size="small" @click="emit('kubectl')">kubectl</AppButton>
-        <AppButton v-if="finished" size="small" @click="emit('delete')">Delete</AppButton>
+        <AppButton v-if="showKubectl && !job.archived" size="small" @click="emit('kubectl')">kubectl</AppButton>
+        <AppButton v-if="finished && !job.archived" size="small" @click="emit('delete')">Delete</AppButton>
       </div>
     </td>
   </tr>
 </template>
 
 <style scoped>
+.archived {
+  margin-left: 8px;
+  padding: 0 6px;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  vertical-align: middle;
+  cursor: help;
+}
+
 .started {
   color: var(--text-secondary);
 }
