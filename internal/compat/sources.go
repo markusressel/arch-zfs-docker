@@ -81,7 +81,7 @@ func (s *Sources) get(u string, header map[string]string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "arch-zfs-docker/1.0")
+	req.Header.Set("User-Agent", "arch-zfs-builder/1.0")
 	for k, v := range header {
 		req.Header.Set(k, v)
 	}

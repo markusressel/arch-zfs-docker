@@ -1,12 +1,12 @@
-# arch-zfs-docker
+# arch-zfs-builder
 
-arch-zfs-docker builds `zfs-linux` and `zfs-utils` packages for the Arch Linux kernels and serves them as a pacman
+arch-zfs-builder builds `zfs-linux` and `zfs-utils` packages for the Arch Linux kernels and serves them as a pacman
 repository. It runs in a Kubernetes cluster, or on a single machine with Docker. A web UI shows which kernels have
 packages, which builds ran and why one failed.
 
 ![The dashboard: the kernels of Arch Linux next to the packages of the repository, and the package catalog](screenshots/dashboard.png)
 
-Try the [demo](https://markusressel.github.io/arch-zfs-docker/demo/): the web UI with made-up data, in the browser.
+Try the [demo](https://markusressel.github.io/arch-zfs-builder/demo/): the web UI with made-up data, in the browser.
 
 ## Why
 

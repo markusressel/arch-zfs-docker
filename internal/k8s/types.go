@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/builder"
+	"github.com/markusressel/arch-zfs-builder/internal/builder"
 )
 
 // BuildRequest defines parameters for triggering a new build.
@@ -112,7 +112,7 @@ const builderPath = "/scripts/arch-repo"
 const serverBinaryInImage = "/app/arch-repo"
 
 // defaultBuilderImage is used when the service cannot tell its own image (e.g. outside the cluster).
-const defaultBuilderImage = "ghcr.io/markusressel/arch-zfs-docker:latest"
+const defaultBuilderImage = "ghcr.io/markusressel/arch-zfs-builder:latest"
 
 // jobCommand returns what a job runs inside the builder container.
 func jobCommand(req BuildRequest) []string {

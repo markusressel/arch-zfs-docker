@@ -39,7 +39,7 @@ docker run -d --name arch-repo \
   -v /srv/zfs-repo:/repo \
   -e BUILD_RUNNER=docker \
   -e DOCKER_REPO_MOUNT=/srv/zfs-repo \
-  ghcr.io/markusressel/arch-zfs-docker:latest
+  ghcr.io/markusressel/arch-zfs-builder:latest
 ```
 
 !!! warning
@@ -47,7 +47,7 @@ docker run -d --name arch-repo \
 
 ## The scripts in `builder/`
 
-[`builder/`](https://github.com/markusressel/arch-zfs-docker/tree/main/builder) holds the shell scripts of the first
+[`builder/`](https://github.com/markusressel/arch-zfs-builder/tree/main/builder) holds the shell scripts of the first
 version, which build the packages into a local directory without the server:
 
 ```bash

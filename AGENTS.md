@@ -1,4 +1,4 @@
-# AGENTS.md — arch-zfs-docker
+# AGENTS.md — arch-zfs-builder
 
 Go server, Vue web UI and Kubernetes/Docker build runner that builds and serves Arch Linux `zfs-linux` and `zfs-utils`
 packages. The documentation in `docs/` (Zensical, published to GitHub Pages) is the reference; read the page of the

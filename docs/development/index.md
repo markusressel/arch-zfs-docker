@@ -36,7 +36,7 @@ The server is written in Go, the web UI in Vue 3 with TypeScript, Vite and the c
 
 ## Releases
 
-There are no versions. Every push to `main` publishes the image `ghcr.io/markusressel/arch-zfs-docker:latest`
+There are no versions. Every push to `main` publishes the image `ghcr.io/markusressel/arch-zfs-builder:latest`
 (`.github/workflows/publish-service.yml`), and these docs with the demo under `/demo/` (`.github/workflows/docs.yml`). Pull requests run the tests
 (`.github/workflows/test.yml`).
 

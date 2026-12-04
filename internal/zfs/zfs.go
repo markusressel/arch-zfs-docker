@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/kernel"
+	"github.com/markusressel/arch-zfs-builder/internal/kernel"
 )
 
 const (
@@ -62,7 +62,7 @@ func (l *Lister) Versions() ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "arch-zfs-docker/1.0")
+	req.Header.Set("User-Agent", "arch-zfs-builder/1.0")
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := l.client.Do(req)
 	if err != nil {

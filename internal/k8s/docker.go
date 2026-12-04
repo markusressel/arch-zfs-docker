@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/kernel"
+	"github.com/markusressel/arch-zfs-builder/internal/kernel"
 )
 
 const (

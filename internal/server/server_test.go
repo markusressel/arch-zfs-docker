@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/markusressel/arch-zfs-docker/internal/config"
-	"github.com/markusressel/arch-zfs-docker/internal/k8s"
-	"github.com/markusressel/arch-zfs-docker/internal/repo"
+	"github.com/markusressel/arch-zfs-builder/internal/config"
+	"github.com/markusressel/arch-zfs-builder/internal/k8s"
+	"github.com/markusressel/arch-zfs-builder/internal/repo"
 )
 
 func setupTestServer(t *testing.T) (*Server, string) {

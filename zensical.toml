@@ -4,12 +4,12 @@
 # .github/workflows/docs.yml publishes it to GitHub Pages on every push to main.
 
 [project]
-site_name = "arch-zfs-docker"
+site_name = "arch-zfs-builder"
 site_description = "Build and serve zfs-linux packages for Arch Linux kernels, in Kubernetes or Docker"
 site_author = "Markus Ressel"
-site_url = "https://markusressel.github.io/arch-zfs-docker/"
-repo_url = "https://github.com/markusressel/arch-zfs-docker"
-repo_name = "markusressel/arch-zfs-docker"
+site_url = "https://markusressel.github.io/arch-zfs-builder/"
+repo_url = "https://github.com/markusressel/arch-zfs-builder"
+repo_name = "markusressel/arch-zfs-builder"
 edit_uri = "edit/main/docs/"
 docs_dir = "docs"
 site_dir = "site"
