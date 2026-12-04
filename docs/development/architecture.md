@@ -68,6 +68,11 @@ docs/                    this site (Zensical, zensical.toml)
 - Build logs can be fast. The log view collects chunks per animation frame (`requestAnimationFrame`) and keeps a
   bounded scrollback (`useLogStream`, `utils/logBuffer.ts`).
 - The log view scrolls with new output only while the user is at the bottom (`useStickToBottom`).
+- The log dialog shows the job's details above the log (from the build list) and renders one row per line, which the
+  bounded scrollback (20000 lines, a build log has about 2000) keeps cheap. `utils/logView.ts` classifies the lines
+  for highlighting (`==> ` steps, `  -> ` sub-steps, warnings, errors), makes each `==> ` line the header of a
+  collapsible section and runs the search (case-sensitive and regex toggles, Enter and Shift+Enter step through the
+  hits, Ctrl+F focuses the search). Copy and download take the whole buffer, collapsed sections included.
 - Tables sort by a column on a click on its header (`SortHeader`, `useTableSort`, `utils/sort.ts`): ascending,
   descending, then the default order again; "Default order" restores it at once. Versions sort naturally (`7.2.9`
   before `7.2.10`), missing values last. Each table keeps its sort in `localStorage` (`sort:<table>`).
@@ -93,4 +98,8 @@ not in estimates, statistics, metrics or the scheduler.
 ### Upstream checks
 
 The scheduler asks `https://archlinux.org/packages/core/x86_64/<pkg>/json/` and starts no container and no pacman for
-that. It starts a build only when the newest kernel has no package in the repository.
+that. It starts a build when the newest kernel has no package in the repository, or when its package is built for
+an older OpenZFS release than the newest `zfs-utils`. The second happens when a build for the other kernel variant
+packages a new OpenZFS release: its `zfs-utils` replaces the old one, while the module of this variant still requires
+the old `zfs-utils` version, so pacman refuses the upgrade. The scheduler then builds the module for the new release
+(`zfsVersion` of the build request) and reports the variant as not up to date until that package exists.

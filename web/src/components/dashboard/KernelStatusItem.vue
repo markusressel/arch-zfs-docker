@@ -44,6 +44,9 @@ const etaLabel = computed(() => {
   return `in about ${left} (around ${at})`
 })
 
+// The module requires its exact zfs-utils version: a difference blocks pacman's upgrade.
+const zfsMismatch = computed(() => !!props.status.moduleZfs && !!props.status.utilsZfs && props.status.moduleZfs !== props.status.utilsZfs)
+
 const pill = computed(() => {
   if (props.status.upToDate) return { tone: 'success', text: 'Up to date', link: undefined } as const
   if (building.value) {
@@ -51,6 +54,23 @@ const pill = computed(() => {
       tone: 'running',
       text: 'Building',
       link: { to: { name: 'builds' }, hint: 'Show running build jobs' },
+    } as const
+  }
+  if (props.status.zfsVersion) {
+    return {
+      tone: 'warning',
+      text: 'ZFS rebuild needed',
+      link: {
+        to: {
+          name: 'builds',
+          query: {
+            kernel: props.status.upstreamKernel,
+            variant: props.status.variant,
+            zfs: props.status.zfsVersion,
+          },
+        },
+        hint: `The module is built for an older OpenZFS than zfs-utils ${props.status.zfsVersion}. Start a build for it.`,
+      },
     } as const
   }
   if (props.status.compat?.state === 'incompatible') {
@@ -109,6 +129,16 @@ const pill = computed(() => {
         <code>{{ status.localKernel }}</code>
       </RouterLink>
       <code v-else>none built</code>
+    </div>
+    <div class="row">
+      <span>ZFS</span>
+      <code :class="{ mismatch: zfsMismatch }" :title="zfsMismatch ? `Built for OpenZFS ${status.moduleZfs}, but zfs-utils is ${status.utilsZfs}: pacman refuses the upgrade until the module is rebuilt` : undefined">{{
+        status.moduleZfs || '-'
+      }}</code>
+    </div>
+    <div class="row">
+      <span>ZFS Tools</span>
+      <code :class="{ mismatch: zfsMismatch }">{{ status.utilsZfs || '-' }}</code>
     </div>
     <div v-if="etaLabel" class="row eta">
       <span>Package available</span><strong>{{ etaLabel }}</strong>
@@ -209,6 +239,11 @@ const pill = computed(() => {
 
 .row span {
   color: var(--text-secondary);
+}
+
+.mismatch {
+  color: var(--status-warning);
+  font-weight: 600;
 }
 
 .local {

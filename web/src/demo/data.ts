@@ -127,6 +127,8 @@ export function demoResponses(now = Date.now()): Record<string, unknown> {
       localKernel: latest.replace('-', '.'),
       upToDate: true,
       checkedAt: new Date(lastCheck).toISOString(),
+      moduleZfs: ZFS,
+      utilsZfs: ZFS,
     }
   }
 
@@ -167,15 +169,30 @@ export function demoResponses(now = Date.now()): Record<string, unknown> {
   }
 }
 
-/** The log a build job of the demo shows. */
+/** The log a build job of the demo shows: shaped like a real one, with sections, steps and warnings. */
 export function demoLog(jobName: string): string[] {
   const failed = (demoResponses()['/api/builds'] as JobSummary[]).find((j) => j.name === jobName)?.failure
+  const configure = Array.from({ length: 40 }, (_, i) => `checking for feature ${i + 1}... yes`)
   return [
     `This is a demo with made-up data: ${jobName} never ran.`,
+    '==> Initializing pacman keyring...',
+    '==> Refreshing Arch pacman database...',
+    'warning: archlinux-keyring-20260909-1 is up to date -- reinstalling',
     '==> Installing the kernel and its headers',
+    '  -> linux-headers: headers and scripts for building modules',
+    '==> WARNING: Possibly missing firmware for module: \'amdgpu\'',
     ...(failed
-      ? [failed.evidence ?? failed.reason, 'error: failed to commit transaction']
-      : ['==> Building zfs-utils', '==> Building zfs-linux', '==> Publishing the packages']),
+      ? ['==> Building zfs-linux...', ...configure.slice(0, 10), failed.evidence ?? failed.reason, 'make[2]: *** [Makefile:123: all] Error 1', '==> ERROR: A failure occurred in build().']
+      : [
+          `==> Using OpenZFS version: ${ZFS}`,
+          '==> Building zfs-utils from AUR...',
+          `  -> Downloading zfs-${ZFS}.tar.gz...`,
+          ...configure,
+          '==> Building zfs-linux...',
+          ...configure,
+          '==> Publishing the packages',
+          '==> Done.',
+        ]),
   ]
 }
 

@@ -137,3 +137,44 @@ func TestHasActiveJob(t *testing.T) {
 		t.Error("pending job must count as active")
 	}
 }
+
+func TestOutdatedModuleZfs(t *testing.T) {
+	pkgs := []repo.PackageInfo{
+		{PackageName: "zfs-utils", Version: "2.4.4"},
+		{PackageName: "zfs-utils", Version: "2.4.5"},
+		{PackageName: "zfs-utils-debug", Version: "2.4.9"}, // only zfs-utils counts
+		{PackageName: "zfs-linux", Version: "2.4.5", KernelVersion: "7.3.6.arch1.2"},
+		{PackageName: "zfs-linux-lts", Version: "2.4.4", KernelVersion: "6.18.66.1"},
+		{PackageName: "zfs-linux-lts", Version: "2.4.4", KernelVersion: "6.18.65.1"},
+		{PackageName: "zfs-linux-lts-headers", Version: "2.4.5", KernelVersion: "6.18.66.1"}, // headers never count
+	}
+
+	if got := outdatedModuleZfs(pkgs, "linux", "7.3.6.arch1-2"); got != "" {
+		t.Errorf("linux is built for 2.4.5, got %q", got)
+	}
+	if got := outdatedModuleZfs(pkgs, "linux-lts", "6.18.66-1"); got != "2.4.5" {
+		t.Errorf("lts is built only for 2.4.4, want 2.4.5, got %q", got)
+	}
+
+	// Once the module for the new release exists, the old one does not matter.
+	pkgs = append(pkgs, repo.PackageInfo{PackageName: "zfs-linux-lts", Version: "2.4.5", KernelVersion: "6.18.66.1"})
+	if got := outdatedModuleZfs(pkgs, "linux-lts", "6.18.66-1"); got != "" {
+		t.Errorf("lts is built for 2.4.5 now, got %q", got)
+	}
+
+	// Releases compare numerically, not as text.
+	pkgs = []repo.PackageInfo{
+		{PackageName: "zfs-utils", Version: "2.4.10"},
+		{PackageName: "zfs-linux", Version: "2.4.9", KernelVersion: "7.3.6.arch1.2"},
+	}
+	if got := outdatedModuleZfs(pkgs, "linux", "7.3.6.arch1-2"); got != "2.4.10" {
+		t.Errorf("2.4.9 is older than 2.4.10, got %q", got)
+	}
+	// No zfs-utils or no module for the kernel: nothing to say (a missing module is a kernel build).
+	if got := outdatedModuleZfs(pkgs[1:], "linux", "7.3.6.arch1-2"); got != "" {
+		t.Errorf("without zfs-utils, got %q", got)
+	}
+	if got := outdatedModuleZfs(pkgs, "linux", "7.3.7.arch1-1"); got != "" {
+		t.Errorf("without a module for the kernel, got %q", got)
+	}
+}
