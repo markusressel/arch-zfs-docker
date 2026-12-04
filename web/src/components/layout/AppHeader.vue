@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { mdiFolderOutline, mdiPackageVariantClosed, mdiThemeLightDark, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
+import { mdiFolderOutline, mdiThemeLightDark, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
 import { computed } from 'vue'
 import { useSettings } from '../../composables/useSettings'
 import { useThemeChoice } from '../../composables/useThemeChoice'
@@ -13,6 +13,8 @@ const { choice, choices } = useThemeChoice()
 const demo = import.meta.env.MODE === 'demo' && !new URLSearchParams(window.location.search).has('screenshot')
 
 // Plain file index of the pacman repository, served by the Go server outside of the web app.
+// The icon of the project, from web/public, under the base path of the build (/ui/ or relative in the demo).
+const iconUrl = `${import.meta.env.BASE_URL}icon.svg`
 const filesUrl = computed(() => `/${settings.value?.repoName || 'zfslocal'}/x86_64/`)
 
 const THEME_ICONS = {
@@ -34,7 +36,7 @@ function nextTheme() {
   <v-app-bar flat border="b" color="surface" density="comfortable">
     <div class="app-bar-content d-flex align-center ga-3 px-4">
       <RouterLink :to="{ name: 'dashboard' }" class="brand d-flex align-center ga-3" title="Back to the dashboard">
-        <v-icon :icon="mdiPackageVariantClosed" color="primary" size="28" />
+        <img :src="iconUrl" class="logo" width="32" height="32" alt="" />
         <h1 class="text-title-large font-weight-bold">Arch Linux ZFS Repository</h1>
       </RouterLink>
       <v-spacer />
@@ -65,5 +67,9 @@ function nextTheme() {
 .brand {
   color: inherit;
   text-decoration: none;
+}
+
+.logo {
+  flex: none;
 }
 </style>
