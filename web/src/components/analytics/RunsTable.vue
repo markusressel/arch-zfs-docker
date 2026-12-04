@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useLogViewer } from '../../composables/useLogViewer'
 import { useNow } from '../../composables/useNow'
+import { useTableSort } from '../../composables/useTableSort'
 import type { JobSummary, PackageInfo } from '../../types/api'
 import { durationDelta } from '../../utils/analytics'
 import { formatAgo, formatDuration } from '../../utils/format'
@@ -9,6 +10,7 @@ import { buildTarget, retryRoute } from '../../utils/jobs'
 import { packagesForJob } from '../../utils/packages'
 import AppButton from '../ui/AppButton.vue'
 import AppCard from '../ui/AppCard.vue'
+import SortHeader from '../ui/SortHeader.vue'
 import StatusPill from '../ui/StatusPill.vue'
 
 const PAGE = 15
@@ -26,7 +28,14 @@ const logViewer = useLogViewer()
 const limit = ref(PAGE)
 
 const newestFirst = computed(() => [...props.runs].reverse())
-const shown = computed(() => newestFirst.value.slice(0, limit.value))
+// The default order is newest first; "Show more" pages through the sorted list.
+const { sort, sorted, toggle, reset, isDefault } = useTableSort('runs', newestFirst, {
+  result: (j) => j.status,
+  target: (j) => buildTarget(j),
+  finished: (j) => j.endTime ?? j.startTime,
+  duration: (j) => j.durationSec || undefined,
+})
+const shown = computed(() => sorted.value.slice(0, limit.value))
 
 const packagesKernel = (job: JobSummary) => packagesForJob(job, props.packages)[0]?.kernelVersion
 const delta = (job: JobSummary) => durationDelta(job, props.medianByVariant[job.variant || ''] ?? 0)
@@ -34,17 +43,20 @@ const delta = (job: JobSummary) => durationDelta(job, props.medianByVariant[job.
 
 <template>
   <AppCard title="Builds">
-    <template #subtitle>{{ runs.length }} matching finished build{{ runs.length === 1 ? '' : 's' }}, newest first. Click a row to open its log.</template>
+    <template #subtitle>
+      {{ runs.length }} matching finished build{{ runs.length === 1 ? '' : 's' }}{{ isDefault ? ', newest first' : '' }}. Click a row to open its log.
+    </template>
     <template #actions>
+      <AppButton size="small" :disabled="isDefault" title="Back to the default order, newest first" @click="reset">Default order</AppButton>
       <AppButton size="small" :to="{ name: 'builds' }">Build history</AppButton>
     </template>
     <v-table class="data-table">
       <thead>
         <tr>
-          <th>Result</th>
-          <th>Target</th>
-          <th>Finished</th>
-          <th>Duration</th>
+          <SortHeader label="Result" column="result" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Target" column="target" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Finished" column="finished" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Duration" column="duration" :sort="sort" @toggle="toggle" />
           <th>Action</th>
         </tr>
       </thead>

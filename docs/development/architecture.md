@@ -73,6 +73,9 @@ docs/                    this site (Zensical, zensical.toml)
   for highlighting (`==> ` steps, `  -> ` sub-steps, warnings, errors), makes each `==> ` line the header of a
   collapsible section and runs the search (case-sensitive and regex toggles, Enter and Shift+Enter step through the
   hits, Ctrl+F focuses the search). Copy and download take the whole buffer, collapsed sections included.
+- Tables sort by a column on a click on its header (`SortHeader`, `useTableSort`, `utils/sort.ts`): ascending,
+  descending, then the default order again; "Default order" restores it at once. Versions sort naturally (`7.2.9`
+  before `7.2.10`), missing values last. Each table keeps its sort in `localStorage` (`sort:<table>`).
 - One component per concern in the matching `components/` folder, shared state in `composables/`, logic as pure
   functions in `utils/` with a `*.test.ts` next to them.
 

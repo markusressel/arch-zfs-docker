@@ -9,6 +9,7 @@ import { useDialogs } from '../../composables/useDialogs'
 import { useLogViewer } from '../../composables/useLogViewer'
 import { usePackages } from '../../composables/usePackages'
 import { useSettings } from '../../composables/useSettings'
+import { useTableSort } from '../../composables/useTableSort'
 import { useUpstream } from '../../composables/useUpstream'
 import { describeInterval, formatBytes } from '../../utils/format'
 import type { PackageInfo } from '../../types/api'
@@ -16,6 +17,7 @@ import { isActive, isRemoval } from '../../utils/jobs'
 import { filterPackages, findBuildForPackage, removalImpact, type RemovalImpact } from '../../utils/packages'
 import AppButton from '../ui/AppButton.vue'
 import AppCard from '../ui/AppCard.vue'
+import SortHeader from '../ui/SortHeader.vue'
 
 const { packages, refresh } = usePackages()
 const { builds, refresh: refreshBuilds } = useBuilds()
@@ -68,6 +70,14 @@ const search = computed({
 })
 
 const filtered = computed(() => filterPackages(packages.value, search.value))
+// The default order is the server's (newest builds first).
+const { sort, sorted, toggle, reset, isDefault } = useTableSort('packages', filtered, {
+  package: (p) => p.packageName,
+  version: (p) => p.version,
+  kernel: (p) => p.kernelVersion,
+  size: (p) => p.sizeBytes,
+  built: (p) => p.modTime,
+})
 const summary = computed(() => {
   const size = formatBytes(filtered.value.reduce((n, p) => n + p.sizeBytes, 0))
   const of = filtered.value.length !== packages.value.length ? ` of ${packages.value.length}` : ''
@@ -80,6 +90,7 @@ const summary = computed(() => {
     <template #subtitle>{{ summary }}</template>
     <template #actions>
       <v-text-field v-model="search" :prepend-inner-icon="mdiMagnify" placeholder="Filter packages..." class="search" clearable />
+      <AppButton size="small" :disabled="isDefault" title="Back to the default order" @click="reset">Default order</AppButton>
       <AppButton size="small" @click="refresh">Refresh</AppButton>
       <AppButton size="small" :to="{ name: 'install' }">How to install</AppButton>
     </template>
@@ -87,11 +98,11 @@ const summary = computed(() => {
     <v-table class="data-table">
       <thead>
         <tr>
-          <th>Package</th>
-          <th>Version</th>
-          <th>Kernel</th>
-          <th>Size</th>
-          <th>Built</th>
+          <SortHeader label="Package" column="package" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Version" column="version" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Kernel" column="kernel" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Size" column="size" :sort="sort" @toggle="toggle" />
+          <SortHeader label="Built" column="built" :sort="sort" @toggle="toggle" />
           <th>Download</th>
         </tr>
       </thead>
@@ -112,7 +123,7 @@ const summary = computed(() => {
         <tr v-else-if="filtered.length === 0">
           <td colspan="6" class="empty">No packages match "{{ search }}"</td>
         </tr>
-        <tr v-for="p in filtered" :key="p.filename">
+        <tr v-for="p in sorted" :key="p.filename">
           <td>
             <strong>{{ p.packageName }}</strong>
           </td>
