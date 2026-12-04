@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useDateFormat } from '../../composables/useDateFormat'
 import { useNow } from '../../composables/useNow'
 import type { JobStatus, JobSummary } from '../../types/api'
+import { failureCategory } from '../../utils/failure'
 import { formatDuration } from '../../utils/format'
 import { buildRequest, buildTarget, isRemoval } from '../../utils/jobs'
 import StatusPill, { type PillTone } from '../ui/StatusPill.vue'
@@ -12,7 +13,6 @@ const props = defineProps<{ jobName: string; job?: JobSummary }>()
 const emit = defineEmits<{ find: [text: string] }>()
 
 const tones: Record<JobStatus, PillTone> = { Succeeded: 'success', Running: 'running', Failed: 'error', Pending: 'warning' }
-const categories = { environment: 'Environment', kernel: 'Kernel', build: 'Build' }
 
 const now = useNow()
 const dates = useDateFormat()
@@ -60,7 +60,7 @@ const fields = computed(() => {
       </div>
     </dl>
     <div v-if="job?.failure" class="failure">
-      <strong>{{ categories[job.failure.category] ?? job.failure.category }} failure:</strong>
+      <strong>{{ failureCategory(job.failure).label }} failure:</strong>
       {{ job.failure.reason }}
       <div v-if="job.failure.evidence" class="evidence">
         <code>{{ job.failure.evidence }}</code>

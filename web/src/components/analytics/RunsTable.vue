@@ -12,6 +12,8 @@ import AppButton from '../ui/AppButton.vue'
 import AppCard from '../ui/AppCard.vue'
 import SortHeader from '../ui/SortHeader.vue'
 import StatusPill from '../ui/StatusPill.vue'
+import FailureChip from './FailureChip.vue'
+import PackagesLink from './PackagesLink.vue'
 
 const PAGE = 15
 
@@ -66,9 +68,9 @@ const delta = (job: JobSummary) => durationDelta(job, props.medianByVariant[job.
         </tr>
         <tr v-for="job in shown" :key="job.name" class="row" tabindex="0" @click="logViewer.open(job.name)" @keydown.enter="logViewer.open(job.name)">
           <td>
-            <StatusPill :tone="job.status === 'Failed' ? 'error' : 'success'">{{ job.status }}</StatusPill>
-            <div v-if="job.failure" class="muted small" :title="job.failure.evidence ?? job.failure.reason">
-              {{ job.failure.category }}
+            <div class="result">
+              <StatusPill :tone="job.status === 'Failed' ? 'error' : 'success'">{{ job.status }}</StatusPill>
+              <FailureChip v-if="job.failure" :failure="job.failure" />
             </div>
           </td>
           <td>
@@ -94,7 +96,7 @@ const delta = (job: JobSummary) => durationDelta(job, props.medianByVariant[job.
           <td>
             <div class="actions" @click.stop @keydown.enter.stop>
               <AppButton size="small" @click="logViewer.open(job.name)">Log</AppButton>
-              <AppButton v-if="packagesKernel(job)" size="small" :to="{ name: 'dashboard', query: { q: packagesKernel(job) } }">Packages</AppButton>
+              <PackagesLink :job="job" :kernel="packagesKernel(job)" />
               <AppButton v-if="job.status === 'Failed'" size="small" :to="retryRoute(job)">Retry</AppButton>
             </div>
           </td>
@@ -133,6 +135,12 @@ const delta = (job: JobSummary) => durationDelta(job, props.medianByVariant[job.
 
 .faster {
   color: var(--status-success);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .actions {

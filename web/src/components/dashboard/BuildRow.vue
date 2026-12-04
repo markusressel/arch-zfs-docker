@@ -9,6 +9,7 @@ import { buildRequest, isFinished, isRemoval, jobKernel, jobZfs } from '../../ut
 import AppButton from '../ui/AppButton.vue'
 import ProgressBar from '../ui/ProgressBar.vue'
 import StatusPill, { type PillTone } from '../ui/StatusPill.vue'
+import PackagesLink from '../analytics/PackagesLink.vue'
 
 const props = defineProps<{
   job: JobSummary
@@ -71,7 +72,7 @@ const requestTitle = computed(() => (isRemoval(props.job) ? undefined : `Request
     <td>
       <div class="actions">
         <AppButton size="small" @click="emit('logs')">Logs</AppButton>
-        <AppButton v-if="packagesKernel" size="small" :to="{ name: 'dashboard', query: { q: packagesKernel } }">Packages</AppButton>
+        <PackagesLink :job="job" :kernel="packagesKernel" />
         <AppButton v-if="showKubectl" size="small" @click="emit('kubectl')">kubectl</AppButton>
         <AppButton v-if="finished" size="small" @click="emit('delete')">Delete</AppButton>
       </div>
