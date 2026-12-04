@@ -135,6 +135,9 @@ func TestCheckAllAndTriggerRebuildsModuleForNewZfsUtils(t *testing.T) {
 	if st["linux-lts"].UpToDate || st["linux-lts"].ZfsVersion != "2.4.5" {
 		t.Errorf("lts should need a build for 2.4.5: %+v", st["linux-lts"])
 	}
+	if st["linux"].ModuleZfs != "2.4.5" || st["linux-lts"].ModuleZfs != "2.4.4" || st["linux-lts"].UtilsZfs != "2.4.5" {
+		t.Errorf("module and zfs-utils versions: linux %+v, lts %+v", st["linux"], st["linux-lts"])
+	}
 }
 
 func TestCheckAllAndTriggerSkipsVariantsWithActiveBuild(t *testing.T) {

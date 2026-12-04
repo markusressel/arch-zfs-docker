@@ -46,6 +46,10 @@ type VariantStatus struct {
 	// older OpenZFS release than the repository's zfs-utils: the module requires its exact
 	// zfs-utils version, so pacman cannot upgrade until the module is rebuilt for this release.
 	ZfsVersion string `json:"zfsVersion,omitempty"`
+	// ModuleZfs is the OpenZFS release of the newest module package for LocalKernel, UtilsZfs the
+	// one of the newest zfs-utils package ("" if the repository has none).
+	ModuleZfs string `json:"moduleZfs,omitempty"`
+	UtilsZfs  string `json:"utilsZfs,omitempty"`
 }
 
 // defaultUpstreamURL is the Arch Linux package API; %s is the kernel package name.
@@ -201,6 +205,7 @@ func (s *Scheduler) GetStatus() map[string]*VariantStatus {
 		if haveRepo {
 			st.LocalKernel, hasMatch, st.ZfsVersion = localState(pkgs, st.KernelPkg, st.UpstreamKernel)
 			st.UpToDate = hasMatch && st.ZfsVersion == ""
+			setZfsVersions(st, pkgs)
 		}
 		st.Compat = nil
 		if !hasMatch && s.compat != nil {
@@ -266,6 +271,7 @@ func (s *Scheduler) CheckVariant(variant string) (*VariantStatus, bool, error) {
 		CheckedAt:      time.Now(),
 		ZfsVersion:     staleZfs,
 	}
+	setZfsVersions(status, summary.Packages)
 	if !hasMatch && s.compat != nil {
 		info := s.compat.Assess(upstreamVer)
 		status.Compat = &info
@@ -288,6 +294,11 @@ func localState(pkgs []repo.PackageInfo, kernelPkg, upstreamVer string) (latest 
 		staleZfs = outdatedModuleZfs(pkgs, kernelPkg, upstreamVer)
 	}
 	return latest, match, staleZfs
+}
+
+// setZfsVersions fills in ModuleZfs and UtilsZfs of a status from the repository's packages.
+func setZfsVersions(st *VariantStatus, pkgs []repo.PackageInfo) {
+	st.ModuleZfs, st.UtilsZfs = zfsVersions(pkgs, st.KernelPkg, st.LocalKernel)
 }
 
 // localKernelState returns the newest kernel version built for kernelPkg and
@@ -315,23 +326,29 @@ func localKernelState(pkgs []repo.PackageInfo, kernelPkg, upstreamVer string) (l
 // for another kernel variant publishes a new zfs-utils, which replaces the old one in the
 // database, while this variant's module still depends on the old zfs-utils version.
 func outdatedModuleZfs(pkgs []repo.PackageInfo, kernelPkg, upstreamVer string) string {
-	utils, module := "", ""
+	module, utils := zfsVersions(pkgs, kernelPkg, upstreamVer)
+	if utils == "" || module == "" || kernel.Compare(module, utils) >= 0 {
+		return ""
+	}
+	return utils
+}
+
+// zfsVersions returns the newest OpenZFS release among the module packages of kernelPkg for
+// kernelVer, and the newest among the zfs-utils packages ("" where there is none).
+func zfsVersions(pkgs []repo.PackageInfo, kernelPkg, kernelVer string) (module, utils string) {
 	for _, p := range pkgs {
 		switch {
 		case p.PackageName == "zfs-utils" && p.KernelVersion == "":
 			if utils == "" || kernel.Compare(p.Version, utils) > 0 {
 				utils = p.Version
 			}
-		case p.PackageName == "zfs-"+kernelPkg && kernel.Matches(p.KernelVersion, upstreamVer):
+		case p.PackageName == "zfs-"+kernelPkg && kernel.Matches(p.KernelVersion, kernelVer):
 			if module == "" || kernel.Compare(p.Version, module) > 0 {
 				module = p.Version
 			}
 		}
 	}
-	if utils == "" || module == "" || kernel.Compare(module, utils) >= 0 {
-		return ""
-	}
-	return utils
+	return module, utils
 }
 
 // hasActiveJob reports whether a build for the kernel variant is pending or running

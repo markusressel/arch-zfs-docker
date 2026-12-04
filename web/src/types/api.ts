@@ -98,6 +98,12 @@ export interface VariantStatus {
   upToDate: boolean
   checkedAt: string
   compat?: CompatInfo
+  /** Set when the module for the upstream kernel is built for an older OpenZFS than zfs-utils: the release to rebuild it for. */
+  zfsVersion?: string
+  /** OpenZFS release of the newest module package for localKernel */
+  moduleZfs?: string
+  /** OpenZFS release of the newest zfs-utils package */
+  utilsZfs?: string
 }
 
 /** Keyed by kernel package name, e.g. "linux", "linux-lts". */
