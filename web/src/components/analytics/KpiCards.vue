@@ -18,6 +18,8 @@ interface Kpi {
   title: string
   value: string
   detail: string
+  /** Smaller lines under the detail: how the value came about. */
+  notes?: string[]
   tone?: Tone
   hint?: string
   selected?: boolean
@@ -30,6 +32,7 @@ const kpis = computed<Kpi[]>(() => {
   const a = props.analytics
   const rate = a.successRate
   const last = a.lastSuccess
+  const s = a.medianSample
   return [
     {
       title: 'Success rate',
@@ -52,7 +55,14 @@ const kpis = computed<Kpi[]>(() => {
     {
       title: 'Typical build time',
       value: a.medianBuildSec ? formatDuration(a.medianBuildSec) : '-',
-      detail: 'median of successful builds',
+      detail: s.count ? `median of ${s.count} successful build${s.count === 1 ? '' : 's'}` : 'no successful build yet',
+      notes: [
+        ...(s.count > 1 ? [`range ${formatDuration(s.minSec)} to ${formatDuration(s.maxSec)}`] : []),
+        ...(s.skipped ? [`${s.skipped} under ${formatDuration(s.thresholdSec)} left out: nothing compiled`] : []),
+      ],
+      hint:
+        'The middle duration of the successful builds in the selected kernel, from the start to the end of the job. ' +
+        `Builds shorter than ${formatDuration(s.thresholdSec)} are left out: they found their packages already built.`,
     },
     {
       title: 'Last success',
@@ -75,13 +85,14 @@ const kpis = computed<Kpi[]>(() => {
       :type="k.action ? 'button' : undefined"
       class="kpi"
       :class="[k.tone, { clickable: !!k.action, selected: k.selected }]"
-      :title="k.action ? k.hint : undefined"
+      :title="k.hint"
       :aria-pressed="k.action && k.selected !== undefined ? k.selected : undefined"
       @click="k.action?.()"
     >
       <div class="title">{{ k.title }}</div>
       <div class="value">{{ k.value }}</div>
       <div class="detail">{{ k.detail }}</div>
+      <div v-for="n in k.notes" :key="n" class="note">{{ n }}</div>
     </component>
   </div>
 </template>
@@ -94,6 +105,9 @@ const kpis = computed<Kpi[]>(() => {
 }
 
 .kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   padding: 16px 18px;
   text-align: left;
   font: inherit;
@@ -151,5 +165,10 @@ const kpis = computed<Kpi[]>(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.note {
+  margin-top: 2px;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
 }
 </style>

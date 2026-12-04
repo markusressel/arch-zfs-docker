@@ -11,10 +11,23 @@ export interface Analytics {
   successRate: number | null
   /** Median duration of real successful builds in seconds, 0 if unknown. */
   medianBuildSec: number
+  /** What the median is computed from. */
+  medianSample: MedianSample
   lastSuccessAt?: string
   lastSuccess?: JobSummary
   /** Finished builds, oldest first. */
   finished: JobSummary[]
+}
+
+export interface MedianSample {
+  /** Successful builds the median is computed from. */
+  count: number
+  /** Their shortest and longest duration in seconds, 0 without builds. */
+  minSec: number
+  maxSec: number
+  /** Successful builds left out because they took less than `thresholdSec`: nothing was compiled. */
+  skipped: number
+  thresholdSec: number
 }
 
 export interface Bucket {
@@ -42,11 +55,19 @@ export function computeAnalytics(builds: JobSummary[]): Analytics {
   const finished = finishedBuilds(builds).reverse()
   const succeeded = finished.filter((b) => b.status === 'Succeeded')
   const lastSuccess = succeeded[succeeded.length - 1]
+  const real = succeeded.filter(isReal).map((b) => b.durationSec)
   return {
     finishedCount: finished.length,
     failedCount: finished.length - succeeded.length,
     successRate: percent(succeeded.length, finished.length),
-    medianBuildSec: median(succeeded.filter(isReal).map((b) => b.durationSec)),
+    medianBuildSec: median(real),
+    medianSample: {
+      count: real.length,
+      minSec: real.length ? Math.min(...real) : 0,
+      maxSec: real.length ? Math.max(...real) : 0,
+      skipped: succeeded.length - real.length,
+      thresholdSec: MIN_REAL_BUILD_SEC,
+    },
     lastSuccessAt: lastSuccess?.endTime,
     lastSuccess,
     finished,

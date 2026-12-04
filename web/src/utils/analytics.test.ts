@@ -27,10 +27,17 @@ describe('computeAnalytics', () => {
     expect(a.finishedCount).toBe(3)
     expect(a.successRate).toBe(67)
     expect(a.medianBuildSec).toBe(900)
+    expect(a.medianSample).toEqual({ count: 2, minSec: 600, maxSec: 1200, skipped: 0, thresholdSec: 120 })
     expect(a.lastSuccessAt).toBe('2026-01-02T00:00:00Z')
     expect(a.finished.map((b) => b.name)).toEqual(['a', 'b', 'c'])
     expect(a.failedCount).toBe(1)
     expect(a.lastSuccess?.name).toBe('b')
+  })
+
+  it('leaves successful builds that compiled nothing out of the median', () => {
+    const a = computeAnalytics([job('quick', 'Succeeded', 40), ...builds])
+    expect(a.medianBuildSec).toBe(900)
+    expect(a.medianSample).toMatchObject({ count: 2, skipped: 1 })
   })
 
   it('counts failures that never got to run', () => {
