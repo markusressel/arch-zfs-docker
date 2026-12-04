@@ -1,6 +1,6 @@
 import type { JobSummary } from '../types/api'
 import { MIN_REAL_BUILD_SEC, median } from './estimate'
-import { KNOWN_VARIANTS, isActive, isBuild, isFinished, matchesVariant } from './jobs'
+import { KNOWN_VARIANTS, isActive, isBuild, isFinished, matchesVariant, variantLabel } from './jobs'
 
 // Job lists passed in are newest first, as served by the API; maintenance jobs are always left out.
 
@@ -17,6 +17,31 @@ export interface Analytics {
   lastSuccess?: JobSummary
   /** Finished builds, oldest first. */
   finished: JobSummary[]
+  /** The latest builds, to tell the current state from the history. */
+  recent: RecentBuilds
+  /** When the failed builds happened. */
+  failures: FailureSpread
+}
+
+export interface RecentBuilds {
+  /** The latest finished builds, at most `RECENT_WINDOW`. */
+  count: number
+  failed: number
+  /** Percent, or null when nothing finished yet. */
+  successRate: number | null
+  /** End of the oldest finished build: since when the totals count. */
+  since?: string
+}
+
+export interface FailureSpread {
+  first?: string
+  last?: string
+  /** Kernels whose latest finished build failed, e.g. "linux-lts". */
+  failingNow: string[]
+  /** The day with the most failed builds, when they spread over several days. */
+  busiestDay?: { date: string; count: number }
+  /** Number of days with a failed build. */
+  days: number
 }
 
 export interface MedianSample {
@@ -50,12 +75,43 @@ const BUCKETS: Array<[label: string, lo: number, hi: number]> = [
 const finishedBuilds = (builds: JobSummary[]) => builds.filter((b) => isBuild(b) && isFinished(b))
 const isReal = (b: JobSummary) => b.status === 'Succeeded' && b.durationSec >= MIN_REAL_BUILD_SEC
 const percent = (part: number, total: number) => (total ? Math.round((part / total) * 100) : null)
+const whenOf = (b: JobSummary) => b.endTime ?? b.startTime
+
+/** Finished builds the success rate of the current state is computed from. */
+export const RECENT_WINDOW = 10
+
+/** Oldest first. */
+function failureSpread(finished: JobSummary[]): FailureSpread {
+  const failed = finished.filter((b) => b.status === 'Failed')
+  const times = failed.map(whenOf).filter((t): t is string => !!t)
+  const perDay = new Map<string, { date: string; count: number }>()
+  for (const t of times) {
+    const key = new Date(t).toDateString()
+    const day = perDay.get(key) ?? { date: t, count: 0 }
+    day.count++
+    perDay.set(key, day)
+  }
+  const busiest = [...perDay.values()].reduce<{ date: string; count: number } | undefined>((m, d) => (!m || d.count > m.count ? d : m), undefined)
+  const failingNow = KNOWN_VARIANTS.filter((v) => {
+    const own = finished.filter((b) => matchesVariant(b, v))
+    return own[own.length - 1]?.status === 'Failed'
+  }).map(variantLabel)
+  return {
+    first: times[0],
+    last: times[times.length - 1],
+    failingNow,
+    busiestDay: perDay.size > 1 ? busiest : undefined,
+    days: perDay.size,
+  }
+}
 
 export function computeAnalytics(builds: JobSummary[]): Analytics {
   const finished = finishedBuilds(builds).reverse()
   const succeeded = finished.filter((b) => b.status === 'Succeeded')
   const lastSuccess = succeeded[succeeded.length - 1]
   const real = succeeded.filter(isReal).map((b) => b.durationSec)
+  const latest = finished.slice(-RECENT_WINDOW)
+  const latestFailed = latest.filter((b) => b.status === 'Failed').length
   return {
     finishedCount: finished.length,
     failedCount: finished.length - succeeded.length,
@@ -71,6 +127,13 @@ export function computeAnalytics(builds: JobSummary[]): Analytics {
     lastSuccessAt: lastSuccess?.endTime,
     lastSuccess,
     finished,
+    recent: {
+      count: latest.length,
+      failed: latestFailed,
+      successRate: percent(latest.length - latestFailed, latest.length),
+      since: finished.map(whenOf).find(Boolean),
+    },
+    failures: failureSpread(finished),
   }
 }
 

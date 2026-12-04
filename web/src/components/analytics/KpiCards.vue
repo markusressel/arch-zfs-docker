@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import { useLogViewer } from '../../composables/useLogViewer'
 import { useNow } from '../../composables/useNow'
-import type { Analytics, RunStatus } from '../../utils/analytics'
+import { RECENT_WINDOW, type Analytics, type RunStatus } from '../../utils/analytics'
+import { shortDate } from '../../utils/chart'
 import { formatAgo, formatDuration } from '../../utils/format'
 import { buildTarget } from '../../utils/jobs'
 
@@ -26,6 +27,10 @@ interface Kpi {
   action?: () => void
 }
 
+const pctText = (v: number | null) => (v === null ? '-' : `${v}%`)
+const toneOf = (v: number | null): Tone => (v === null ? undefined : v >= 80 ? 'ok' : v >= 50 ? 'warn' : 'bad')
+const day = (iso?: string) => (iso ? shortDate(new Date(iso)) : '-')
+
 const toggle = (s: RunStatus) => () => emit('status', props.status === s ? undefined : s)
 
 const kpis = computed<Kpi[]>(() => {
@@ -33,22 +38,45 @@ const kpis = computed<Kpi[]>(() => {
   const rate = a.successRate
   const last = a.lastSuccess
   const s = a.medianSample
+  const r = a.recent
+  const f = a.failures
+  // With more builds than the window, the headline is the latest builds and the history goes below.
+  const windowed = a.finishedCount > RECENT_WINDOW
+  const since = r.since ? ` since ${day(r.since)}` : ''
   return [
     {
       title: 'Success rate',
-      value: rate === null ? '-' : `${rate}%`,
-      detail: a.finishedCount ? `${a.finishedCount - a.failedCount} of ${a.finishedCount} builds succeeded` : 'no finished builds',
-      tone: rate === null ? undefined : rate >= 80 ? 'ok' : rate >= 50 ? 'warn' : 'bad',
-      hint: 'Show succeeded builds',
+      value: pctText(windowed ? r.successRate : rate),
+      detail: !a.finishedCount
+        ? 'no finished builds'
+        : windowed
+          ? `${r.count - r.failed} of the last ${r.count} builds succeeded`
+          : `${a.finishedCount - a.failedCount} of ${a.finishedCount} builds succeeded`,
+      notes: windowed ? [`all time ${pctText(rate)}: ${a.finishedCount - a.failedCount} of ${a.finishedCount}${since}`] : since ? [since.trim()] : [],
+      tone: toneOf(windowed ? r.successRate : rate),
+      hint: windowed
+        ? `The share of the latest ${RECENT_WINDOW} finished builds that succeeded, so old failures do not hide how things run now. ` +
+          'The line below counts every build on record. Click to show the succeeded builds.'
+        : 'Click to show the succeeded builds.',
       selected: props.status === 'Succeeded',
       action: a.finishedCount ? toggle('Succeeded') : undefined,
     },
     {
       title: 'Failed builds',
       value: String(a.failedCount),
-      detail: a.failedCount ? 'click to list them' : 'nothing to look at',
-      tone: a.failedCount ? 'bad' : 'ok',
-      hint: 'Show failed builds',
+      detail: !a.failedCount
+        ? 'nothing to look at'
+        : f.failingNow.length
+          ? `latest ${f.failingNow.join(' and ')} build failed`
+          : `last one ${formatAgo(f.last, now.value)}, fixed since`,
+      notes: !a.failedCount
+        ? []
+        : [
+            f.days <= 1 ? `all on ${day(f.first)}` : `${day(f.first)} to ${day(f.last)}, on ${f.days} days`,
+            ...(f.busiestDay ? [`most on ${day(f.busiestDay.date)}: ${f.busiestDay.count}`] : []),
+          ],
+      tone: f.failingNow.length ? 'bad' : undefined,
+      hint: 'Red only while the latest build of a kernel failed. Click to list the failed builds.',
       selected: props.status === 'Failed',
       action: a.failedCount ? toggle('Failed') : undefined,
     },

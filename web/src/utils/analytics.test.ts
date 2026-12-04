@@ -56,6 +56,24 @@ describe('computeAnalytics', () => {
     const a = computeAnalytics([])
     expect(a.successRate).toBeNull()
     expect(a.medianBuildSec).toBe(0)
+    expect(a.recent).toMatchObject({ count: 0, successRate: null })
+    expect(a.failures).toMatchObject({ failingNow: [], days: 0 })
+  })
+
+  it('tells the latest builds apart from the history', () => {
+    const t = (i: number) => new Date(Date.UTC(2026, 10, 1 + Math.floor(i / 20), 12, i % 20)).toISOString()
+    // 30 failures over two days, then 10 successes; newest first
+    const history = Array.from({ length: 40 }, (_, i) => job(`j${i}`, i < 30 ? 'Failed' : 'Succeeded', 300, t(i))).reverse()
+    const a = computeAnalytics(history)
+    expect(a.successRate).toBe(25)
+    expect(a.recent).toEqual({ count: 10, failed: 0, successRate: 100, since: t(0) })
+    expect(a.failures).toEqual({ first: t(0), last: t(29), failingNow: [], busiestDay: { date: t(0), count: 20 }, days: 2 })
+  })
+
+  it('names the kernels whose latest build failed', () => {
+    const a = computeAnalytics([lts('l2', 'Failed', 30), job('s', 'Succeeded', 600, '2026-01-03T00:00:00Z'), lts('l1', 'Succeeded', 600)])
+    expect(a.failures.failingNow).toEqual(['linux-lts'])
+    expect(a.failures.busiestDay).toBeUndefined()
   })
 })
 
