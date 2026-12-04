@@ -18,3 +18,13 @@ defineProps<{ title?: string }>()
     <div class="pa-5"><slot /></div>
   </v-card>
 </template>
+
+<style scoped>
+/* v-card clips with overflow: hidden, which makes the card a scroll container and stops sticky elements inside it
+   (the sticky scrollbar of wide tables). clip cuts the same way without that. */
+.app-card {
+  overflow: clip;
+  /* hidden also let the card shrink below its content in a flex or grid parent; clip does not, so say it. */
+  min-width: 0;
+}
+</style>

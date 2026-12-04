@@ -14,6 +14,7 @@ import SortHeader from '../ui/SortHeader.vue'
 import StatusPill from '../ui/StatusPill.vue'
 import FailureChip from './FailureChip.vue'
 import PackagesLink from './PackagesLink.vue'
+import { vStickyScrollbar } from '../../directives/stickyScrollbar'
 
 const PAGE = 15
 
@@ -52,7 +53,7 @@ const delta = (job: JobSummary) => durationDelta(job, props.medianByVariant[job.
       <AppButton size="small" :disabled="isDefault" title="Back to the default order, newest first" @click="reset">Default order</AppButton>
       <AppButton size="small" :to="{ name: 'builds' }">Build history</AppButton>
     </template>
-    <v-table class="data-table">
+    <v-table v-sticky-scrollbar class="data-table">
       <thead>
         <tr>
           <SortHeader label="Result" column="result" :sort="sort" @toggle="toggle" />
