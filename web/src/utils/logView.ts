@@ -31,6 +31,24 @@ export function sectionStarts(lines: readonly string[]): number[] {
   return starts
 }
 
+/**
+ * The headers whose section has content: a non-blank line before the next header. Only these can be folded; makepkg
+ * prints many "==> " lines on their own ("==> Cleaning up..."), whose toggle would show nothing more.
+ */
+export function foldableSections(lines: readonly string[], starts: readonly number[]): Set<number> {
+  const out = new Set<number>()
+  starts.forEach((start, k) => {
+    const end = k + 1 < starts.length ? starts[k + 1] : lines.length
+    for (let i = start + 1; i < end; i++) {
+      if (lines[i].trim()) {
+        out.add(start)
+        return
+      }
+    }
+  })
+  return out
+}
+
 /** The section header a line belongs to (itself for a header), or -1 before the first header. */
 export function sectionOf(starts: readonly number[], line: number): number {
   let lo = 0

@@ -7,6 +7,8 @@ const props = defineProps<{
   lines: string[]
   /** Indices of the section headers (sectionStarts). */
   starts: number[]
+  /** Headers of the sections with content (foldableSections); only these get a toggle. */
+  foldable: ReadonlySet<number>
   /** Headers of the collapsed sections. */
   collapsed: ReadonlySet<number>
   /** Search matches per line. */
@@ -32,7 +34,6 @@ const kinds = computed(() => {
   return out
 })
 
-const startSet = computed(() => new Set(props.starts))
 const visible = computed(() => visibleLines(props.lines.length, props.starts, props.collapsed))
 const gutterWidth = computed(() => `${String(props.lines.length).length + 1}ch`)
 
@@ -67,7 +68,7 @@ defineExpose({ following, scrollToBottom, scrollToLine })
     <div v-for="i in visible" :key="i" class="row" :class="kinds[i]" :data-line="i">
       <span class="num">{{ i + 1 }}</span>
       <button
-        v-if="startSet.has(i)"
+        v-if="foldable.has(i)"
         type="button"
         class="fold"
         :aria-expanded="!collapsed.has(i)"
@@ -81,7 +82,7 @@ defineExpose({ following, scrollToBottom, scrollToLine })
         ><template v-for="(seg, k) in segments(lines[i], ranges.get(i) ?? [])" :key="k"
           ><mark v-if="seg.match >= 0" class="hit" :class="{ current: isCurrent(i, seg.match) }">{{ seg.text }}</mark
           ><template v-else>{{ seg.text }}</template></template
-        ><span v-if="startSet.has(i) && collapsed.has(i)" class="folded"> …</span></span
+        ><span v-if="foldable.has(i) && collapsed.has(i)" class="folded"> …</span></span
       >
     </div>
   </div>

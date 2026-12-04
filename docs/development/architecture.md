@@ -71,7 +71,7 @@ docs/                    this site (Zensical, zensical.toml)
 - The log dialog shows the job's details above the log (from the build list) and renders one row per line, which the
   bounded scrollback (20000 lines, a build log has about 2000) keeps cheap. `utils/logView.ts` classifies the lines
   for highlighting (`==> ` steps, `  -> ` sub-steps, warnings, errors), makes each `==> ` line the header of a
-  collapsible section and runs the search (case-sensitive and regex toggles, Enter and Shift+Enter step through the
+  section (collapsible when a non-blank line follows before the next header) and runs the search (case-sensitive and regex toggles, Enter and Shift+Enter step through the
   hits, Ctrl+F focuses the search). Copy and download take the whole buffer, collapsed sections included.
 - Tables sort by a column on a click on its header (`SortHeader`, `useTableSort`, `utils/sort.ts`): ascending,
   descending, then the default order again; "Default order" restores it at once. Versions sort naturally (`7.2.9`
