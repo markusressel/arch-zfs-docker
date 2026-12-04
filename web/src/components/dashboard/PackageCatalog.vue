@@ -130,7 +130,10 @@ const summary = computed(() => {
           <td>
             <code>{{ p.version }}</code>
           </td>
-          <td class="kernel">{{ p.kernelVersion || '-' }}</td>
+          <td class="kernel">
+            <template v-if="p.kernelVersion">{{ p.kernelVersion }}</template>
+            <span v-else class="any" title="Userspace tools: they work with every kernel. Clients need the same OpenZFS version as their module.">any</span>
+          </td>
           <td>{{ p.sizeHuman }}</td>
           <td class="built">{{ dates.date(p.modTime) }}</td>
           <td>
@@ -151,6 +154,12 @@ const summary = computed(() => {
 </template>
 
 <style scoped>
+.any {
+  color: var(--text-muted);
+  font-style: italic;
+  cursor: help;
+}
+
 .search {
   width: 220px;
   flex: none;

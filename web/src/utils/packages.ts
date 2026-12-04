@@ -35,9 +35,24 @@ export function jobBuiltPackage(job: JobSummary, pkg: PackageInfo): boolean {
   return dotted(kernel) === dotted(pkg.kernelVersion)
 }
 
+/** Slack around a job's run time for the time stamp of a file it wrote. */
+const FILE_TIME_SLACK_MS = 60_000
+
+/**
+ * Whether a build job produced a package that does not depend on the kernel (zfs-utils). A build makes it first,
+ * when the repository does not have its OpenZFS version yet, so the job of the same version that ran while the file
+ * was written made it.
+ */
+export function jobBuiltKernelIndependentPackage(job: JobSummary, pkg: PackageInfo): boolean {
+  if (job.status !== 'Succeeded' || pkg.kernelVersion || jobZfs(job) !== pkg.version) return false
+  if (!job.startTime || !job.endTime || !pkg.modTime) return false
+  const written = new Date(pkg.modTime).getTime()
+  return written >= new Date(job.startTime).getTime() - FILE_TIME_SLACK_MS && written <= new Date(job.endTime).getTime() + FILE_TIME_SLACK_MS
+}
+
 /** Newest succeeded job (list is newest first) that built the package. */
 export function findBuildForPackage(pkg: PackageInfo, jobs: JobSummary[]): JobSummary | undefined {
-  return jobs.find((j) => jobBuiltPackage(j, pkg))
+  return jobs.find((j) => (pkg.kernelVersion ? jobBuiltPackage(j, pkg) : jobBuiltKernelIndependentPackage(j, pkg)))
 }
 
 /** Packages a job produced, used to link a build to the catalog. */
